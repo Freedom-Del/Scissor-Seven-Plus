@@ -1,0 +1,12 @@
+:root {
+  --bg: #08090f;
+  --panel: #141520;
+  --purple: #865dff;
+  --red: #c62f45;
+  --white: #f2f0e9;
+  --muted: #b6b4c3;
+  --line: rgba(242, 240, 233, .16);
+  --shell: 1280px;
+  --section-gap: clamp(72px, 10vw, 144px);
+  --header-height: 76px;
+}

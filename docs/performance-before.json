@@ -1,0 +1,46 @@
+{
+  "url": "http://127.0.0.1:4184/#/",
+  "browser": "Chrome headless",
+  "viewport": "375×812, DPR 1",
+  "cpuThrottle": "4×",
+  "network": "150 ms RTT, 200000 B/s down, 93750 B/s up",
+  "runs": [
+    {
+      "lcpMs": 1488,
+      "cls": 0,
+      "domContentLoadedMs": 1354,
+      "loadMs": 1366,
+      "resourceBytes": 202864,
+      "resourceCount": 7,
+      "width": 386,
+      "scrollWidth": 386
+    },
+    {
+      "lcpMs": 796,
+      "cls": 0,
+      "domContentLoadedMs": 773,
+      "loadMs": 780,
+      "resourceBytes": 202864,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 386
+    },
+    {
+      "lcpMs": 812,
+      "cls": 0,
+      "domContentLoadedMs": 783,
+      "loadMs": 793,
+      "resourceBytes": 202864,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 386
+    }
+  ],
+  "median": {
+    "lcpMs": 812,
+    "cls": 0,
+    "domContentLoadedMs": 783,
+    "loadMs": 793,
+    "resourceBytes": 202864
+  }
+}

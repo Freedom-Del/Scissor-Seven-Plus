@@ -1,0 +1,224 @@
+{
+  "url": "http://127.0.0.1:4184/#/",
+  "browser": "Chrome headless",
+  "viewport": "375×812, DPR 1",
+  "cpuThrottle": "4×",
+  "network": "150 ms RTT, 200000 B/s down, 93750 B/s up",
+  "runs": [
+    {
+      "lcpMs": 2060,
+      "cls": 0,
+      "domContentLoadedMs": 1635,
+      "loadMs": 1668,
+      "resourceBytes": 144423,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 375
+    },
+    {
+      "lcpMs": 948,
+      "cls": 0,
+      "domContentLoadedMs": 793,
+      "loadMs": 932,
+      "resourceBytes": 144423,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 375
+    },
+    {
+      "lcpMs": 956,
+      "cls": 0,
+      "domContentLoadedMs": 784,
+      "loadMs": 939,
+      "resourceBytes": 144423,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 375
+    }
+  ],
+  "median": {
+    "lcpMs": 956,
+    "cls": 0,
+    "domContentLoadedMs": 793,
+    "loadMs": 939,
+    "resourceBytes": 144423
+  },
+  "overflowNodes": [
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 440
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 518
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 588
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 666
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 736
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 814
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 884
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 962
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 1032
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "router-link-active router-link-exact-active",
+      "right": 425
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "router-link-active router-link-exact-active",
+      "right": 529
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "router-link-active router-link-exact-active",
+      "right": 633
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "router-link-active router-link-exact-active",
+      "right": 749
+    },
+    {
+      "tag": "SMALL",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 522
+    },
+    {
+      "tag": "STRONG",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 522
+    },
+    {
+      "tag": "SMALL",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 700
+    },
+    {
+      "tag": "STRONG",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 700
+    },
+    {
+      "tag": "SMALL",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 878
+    },
+    {
+      "tag": "STRONG",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 878
+    },
+    {
+      "tag": "SMALL",
+      "className": "",
+      "parent": "gallery-caption",
+      "right": 1056
+    }
+  ],
+  "checks": {
+    "directCharacter": "伍六七 / 柒",
+    "nextCharacter": {
+      "name": "曼珠沙华",
+      "title": "曼珠沙华 · 刺客档案 | 暗影之境"
+    },
+    "anchor": {
+      "hash": "#/#characters",
+      "top": 84
+    },
+    "desktopAnchor": 84,
+    "skipFocus": true,
+    "galleryScrollLock": true,
+    "galleryInert": true,
+    "weaponPausedOffscreen": true,
+    "rapidMotionToggles": 20,
+    "canvasCount": 1,
+    "viewports": [
+      {
+        "width": 320,
+        "scrollWidth": 320,
+        "button": true
+      },
+      {
+        "width": 360,
+        "scrollWidth": 360,
+        "button": true
+      },
+      {
+        "width": 390,
+        "scrollWidth": 390,
+        "button": true
+      },
+      {
+        "width": 768,
+        "scrollWidth": 768,
+        "button": true
+      },
+      {
+        "width": 1024,
+        "scrollWidth": 1009,
+        "button": true
+      },
+      {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "button": true
+      },
+      {
+        "width": 1920,
+        "scrollWidth": 1905,
+        "button": true
+      }
+    ],
+    "runtimeExceptions": []
+  }
+}

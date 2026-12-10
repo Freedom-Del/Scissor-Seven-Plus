@@ -1,0 +1,176 @@
+{
+  "url": "http://127.0.0.1:4184/#/",
+  "browser": "Chrome headless",
+  "viewport": "375×812, DPR 1",
+  "cpuThrottle": "4×",
+  "network": "150 ms RTT, 200000 B/s down, 93750 B/s up",
+  "runs": [
+    {
+      "lcpMs": 1928,
+      "cls": 0,
+      "domContentLoadedMs": 1444,
+      "loadMs": 1463,
+      "resourceBytes": 155685,
+      "resourceCount": 14,
+      "width": 375,
+      "scrollWidth": 375
+    },
+    {
+      "lcpMs": 916,
+      "cls": 0,
+      "domContentLoadedMs": 749,
+      "loadMs": 909,
+      "resourceBytes": 155685,
+      "resourceCount": 14,
+      "width": 375,
+      "scrollWidth": 375
+    },
+    {
+      "lcpMs": 928,
+      "cls": 0,
+      "domContentLoadedMs": 747,
+      "loadMs": 914,
+      "resourceBytes": 155685,
+      "resourceCount": 14,
+      "width": 375,
+      "scrollWidth": 375
+    }
+  ],
+  "median": {
+    "lcpMs": 928,
+    "cls": 0,
+    "domContentLoadedMs": 749,
+    "loadMs": 914,
+    "resourceBytes": 155685
+  },
+  "overflowNodes": [
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 439
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 519
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 587
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 667
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 735
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 815
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 883
+    },
+    {
+      "tag": "IMG",
+      "className": "",
+      "parent": "",
+      "right": 963
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "",
+      "right": 1031
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "season-tab",
+      "right": 561
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "season-tab",
+      "right": 751
+    },
+    {
+      "tag": "SPAN",
+      "className": "",
+      "parent": "season-tab",
+      "right": 941
+    }
+  ],
+  "checks": {
+    "directCharacter": "伍六七 / 柒",
+    "nextCharacter": {
+      "name": "曼珠沙华",
+      "title": "曼珠沙华 · 刺客档案 | 暗影之境"
+    },
+    "anchor": {
+      "hash": "#/#characters",
+      "top": 84
+    },
+    "desktopAnchor": 84,
+    "skipFocus": true,
+    "galleryScrollLock": true,
+    "galleryInert": true,
+    "weaponPausedOffscreen": true,
+    "rapidMotionToggles": 20,
+    "canvasCount": 1,
+    "viewports": [
+      {
+        "width": 320,
+        "scrollWidth": 320,
+        "button": true
+      },
+      {
+        "width": 360,
+        "scrollWidth": 360,
+        "button": true
+      },
+      {
+        "width": 390,
+        "scrollWidth": 390,
+        "button": true
+      },
+      {
+        "width": 768,
+        "scrollWidth": 768,
+        "button": true
+      },
+      {
+        "width": 1024,
+        "scrollWidth": 1009,
+        "button": true
+      },
+      {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "button": true
+      },
+      {
+        "width": 1920,
+        "scrollWidth": 1905,
+        "button": true
+      }
+    ],
+    "runtimeExceptions": []
+  }
+}

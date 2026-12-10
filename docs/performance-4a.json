@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:4184/#/",
+  "browser": "Chrome headless",
+  "viewport": "375×812, DPR 1",
+  "cpuThrottle": "4×",
+  "network": "150 ms RTT, 200000 B/s down, 93750 B/s up",
+  "runs": [
+    {
+      "lcpMs": 1472,
+      "cls": 0,
+      "domContentLoadedMs": 1378,
+      "loadMs": 1391,
+      "resourceBytes": 204134,
+      "resourceCount": 7,
+      "width": 386,
+      "scrollWidth": 386
+    },
+    {
+      "lcpMs": 804,
+      "cls": 0,
+      "domContentLoadedMs": 777,
+      "loadMs": 786,
+      "resourceBytes": 204134,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 386
+    },
+    {
+      "lcpMs": 808,
+      "cls": 0,
+      "domContentLoadedMs": 781,
+      "loadMs": 789,
+      "resourceBytes": 204134,
+      "resourceCount": 7,
+      "width": 375,
+      "scrollWidth": 386
+    }
+  ],
+  "median": {
+    "lcpMs": 808,
+    "cls": 0,
+    "domContentLoadedMs": 781,
+    "loadMs": 789,
+    "resourceBytes": 204134
+  },
+  "checks": {
+    "directCharacter": "伍六七 / 柒",
+    "anchor": {
+      "hash": "#/#characters",
+      "top": 84
+    },
+    "desktopAnchor": 84,
+    "skipFocus": true,
+    "galleryScrollLock": true,
+    "weaponPausedOffscreen": true,
+    "rapidMotionToggles": 20,
+    "canvasCount": 1,
+    "runtimeExceptions": []
+  }
+}
