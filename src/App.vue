@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { characters } from './data/characters.js'
+import { version } from '../package.json'
 import BladeTransition from './components/BladeTransition.vue'
 
 const route = useRoute()
@@ -17,6 +18,15 @@ const effectiveReduced = computed(() => reduced.value || quality.value === 'stat
 watch(quality, value => { try { localStorage.setItem('scene-quality', value) } catch { /* 当前会话仍可切换 */ } })
 const scrolled = ref(false)
 const activeSection = ref('')
+const navItems = [
+  { id: '', title: '首页' },
+  { id: 'characters', title: '刺客档案' },
+  { id: 'story', title: '剧情' },
+  { id: 'gallery', title: '名场面' },
+  { id: 'weapon', title: '魔刀展厅' },
+  { id: 'seasons', title: '海报展' },
+]
+const currentNav = computed(() => route.path.startsWith('/character/') ? 'characters' : activeSection.value)
 const scrollProgress = ref(0)
 let lenis
 let mounted = false
@@ -94,12 +104,8 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
     <div class="shell header-inner">
       <RouterLink class="brand" to="/" aria-label="暗影之境首页"><span class="brand-mark">七</span><span>暗影之境</span></RouterLink>
       <nav class="desktop-nav" aria-label="主导航">
-        <RouterLink to="/" :class="{ 'section-active': route.path === '/' && !activeSection }">首页</RouterLink>
-        <RouterLink to="/#characters" :class="{ 'section-active': activeSection === 'characters' }">刺客档案</RouterLink>
-        <RouterLink to="/#story" :class="{ 'section-active': activeSection === 'story' }">剧情</RouterLink>
-        <RouterLink to="/#gallery" :class="{ 'section-active': activeSection === 'gallery' }">名场面</RouterLink>
-        <RouterLink to="/#weapon" :class="{ 'section-active': activeSection === 'weapon' }">魔刀展厅</RouterLink>
-        <RouterLink to="/#seasons" :class="{ 'section-active': activeSection === 'seasons' }">海报展</RouterLink>
+        <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }"
+          :class="{ 'section-active': currentNav === item.id }" :aria-current="currentNav === item.id ? 'location' : undefined">{{ item.title }}</RouterLink>
       </nav>
       <button class="motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
       <label class="quality-control">画质 <select v-model="quality" aria-label="画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
@@ -108,12 +114,9 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
     <nav v-if="menuOpen" id="mobile-menu" class="mobile-nav" aria-label="移动导航">
       <button class="mobile-motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
       <label class="mobile-quality-control">画质 <select v-model="quality" aria-label="移动画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
-      <RouterLink to="/" @click="menuOpen = false">首页</RouterLink>
-      <RouterLink to="/#characters" @click="menuOpen = false">刺客档案</RouterLink>
-      <RouterLink to="/#story" @click="menuOpen = false">剧情</RouterLink>
-      <RouterLink to="/#gallery" @click="menuOpen = false">名场面</RouterLink>
-      <RouterLink to="/#weapon" @click="menuOpen = false">魔刀展厅</RouterLink>
-      <RouterLink to="/#seasons" @click="menuOpen = false">海报展</RouterLink>
+      <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }"
+        :class="{ 'section-active': currentNav === item.id }" :aria-current="currentNav === item.id ? 'location' : undefined"
+        @click="menuOpen = false">{{ item.title }}</RouterLink>
       <RouterLink v-for="person in characters" :key="person.id" :to="`/character/${person.id}`" @click="menuOpen = false">{{ person.name }}</RouterLink>
     </nav>
   </header>
@@ -121,10 +124,24 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
 
   <RouterView v-slot="{ Component }"><BladeTransition :reduced="effectiveReduced"><component :is="Component" :key="route.path" :reduced="effectiveReduced" :quality="quality" /></BladeTransition></RouterView>
 
-  <footer v-if="route.path !== '/'" class="site-footer">
-    <div class="shell footer-inner">
-      <div><p class="footer-title">一念成魔<br>一念守护</p></div>
-      <div class="footer-note"><p>基于原有《刺客伍六七》图文素材制作的非官方粉丝作品。人物介绍、语录和感悟沿用原站作者文案，不代表官方设定。</p><small>原站署名：heyunjian © 2024.12.17 My Html</small><RouterLink to="/">返回首页</RouterLink></div>
+  <footer class="site-footer archive-footer">
+    <div class="shell archive-footer-grid">
+      <div>
+        <RouterLink class="brand" to="/" aria-label="暗影之境首页"><span class="brand-mark" aria-hidden="true">七</span><span>暗影之境</span></RouterLink>
+        <p>《刺客伍六七》非官方粉丝展，收录人物档案、剧情分镜和原站静帧。</p>
+      </div>
+      <nav aria-label="页脚导航">
+        <h2>快速导航</h2>
+        <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }">{{ item.title }}</RouterLink>
+      </nav>
+      <nav aria-label="页脚人物档案">
+        <h2>人物档案</h2>
+        <RouterLink v-for="person in characters" :key="person.id" :to="`/character/${person.id}`">{{ person.name }}</RouterLink>
+      </nav>
+      <div class="archive-footer-meta">
+        <p>原站署名：heyunjian © 2024.12.17 My Html。人物、剧情与语录沿用原站文案与图文，导读与画面解读由本站撰写。图片公开发布许可待核实。</p>
+        <span>版本 {{ version }}</span>
+      </div>
     </div>
   </footer>
   <button v-if="scrolled" class="back-top" type="button" aria-label="返回顶部" @click="backToTop">回顶部</button>

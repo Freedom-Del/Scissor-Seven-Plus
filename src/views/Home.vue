@@ -2,7 +2,7 @@
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { characters } from '../data/characters.js'
-import { favorites, toggleFavorite } from '../data/favorites.js'
+import CharacterArchive from '../components/CharacterArchive.vue'
 import { chapters, storyActs, gallery, seasons } from '../data/archive.js'
 import WeaponScene from '../components/WeaponScene.vue'
 import SectionHeading from '../components/SectionHeading.vue'
@@ -92,44 +92,8 @@ async function closeOpening() {
   await nextTick()
   openingButton.value?.focus({ preventScroll: true })
 }
-const selectedCharacter = ref(0)
-const activeCharacter = computed(() => characters[selectedCharacter.value])
-const showFavorites = ref(false)
-const visibleCharacters = computed(() => showFavorites.value ? characters.filter(person => favorites.value.includes(person.id)) : characters)
 const activeChapter = ref(0)
 const activeAct = computed(() => storyActs.find(act => activeChapter.value >= act.start && activeChapter.value < act.end))
-const castImageSizes = '(max-width: 760px) 36vw, 26vw'
-let selectionRequest = 0
-async function selectCharacter(index) {
-  const request = ++selectionRequest
-  const image = new Image()
-  image.sizes = castImageSizes
-  image.srcset = characterSrcset(characters[index].image)
-  image.src = assetUrl(characters[index].image)
-  try { await image.decode() } catch { /* 原图失败时仍允许进入文字档案 */ }
-  if (request !== selectionRequest) return
-  selectedCharacter.value = index
-  try { sessionStorage.setItem('selected-character', characters[index].id) } catch { /* 当前页面仍可使用 */ }
-  await nextTick()
-  const button = page.value?.querySelector(`.character-selector [data-index="${index}"]`)
-  const selector = button?.parentElement
-  if (selector && selector.scrollWidth > selector.clientWidth) {
-    selector.scrollLeft += button.getBoundingClientRect().left - selector.getBoundingClientRect().left - 8
-  }
-}
-function onSelectorKey(event, index) {
-  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
-  event.preventDefault()
-  const position = visibleCharacters.value.findIndex(person => person.id === characters[index].id)
-  const next = visibleCharacters.value[(position + (event.key === 'ArrowRight' ? 1 : -1) + visibleCharacters.value.length) % visibleCharacters.value.length]
-  if (!next) return
-  const nextIndex = characters.indexOf(next)
-  page.value?.querySelector(`.character-selector [data-index="${nextIndex}"]`)?.focus()
-  selectCharacter(nextIndex)
-}
-watch(visibleCharacters, list => {
-  if (list.length && !list.includes(activeCharacter.value)) selectCharacter(characters.indexOf(list[0]))
-})
 const selectedSeason = ref(0)
 const activeSeason = computed(() => seasons[selectedSeason.value])
 function stepSeason(direction) { selectedSeason.value = (selectedSeason.value + direction + seasons.length) % seasons.length }
@@ -180,6 +144,10 @@ function toggleFilm() {
   filmPlaying.value = true
   scheduleFrame()
 }
+watch(() => router.currentRoute.value.query.frame, frame => {
+  const index = gallery.findIndex((_, number) => String(number + 1) === frame)
+  if (index >= 0) selectFrame(index)
+}, { immediate: true })
 function onFilmVisibility() { if (document.hidden) stopFilm() }
 const lightboxOriginal = ref(false)
 const lightboxError = ref(false)
@@ -223,16 +191,6 @@ function endCoverGesture(event) {
     stepHeroShot(distance < 0 ? 1 : -1)
   }
 }
-function onTilt(event) {
-  if (props.reduced || matchMedia('(pointer: coarse)').matches) return
-  const rect = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty('--tilt-x', `${((event.clientY - rect.top) / rect.height - .5) * -4}deg`)
-  event.currentTarget.style.setProperty('--tilt-y', `${((event.clientX - rect.left) / rect.width - .5) * 4}deg`)
-}
-function resetTilt(event) {
-  event.currentTarget.style.removeProperty('--tilt-x')
-  event.currentTarget.style.removeProperty('--tilt-y')
-}
 async function setupMotion() {
   motionContext?.revert()
   motionContext = null
@@ -265,7 +223,6 @@ watch(() => router.currentRoute.value.hash, hash => {
 onMounted(() => {
   mounted = true
   document.title = '刺客伍六七 · 暗影之境'
-  try { const saved = characters.findIndex(character => character.id === sessionStorage.getItem('selected-character')); if (saved >= 0) selectedCharacter.value = saved } catch { /* 默认首位 */ }
   try { intro.value = !router.currentRoute.value.hash && !props.reduced && !sessionStorage.getItem('intro-seen') } catch { intro.value = false }
   if (intro.value) introTimer = setTimeout(skipIntro, 850)
   setupMotion()
@@ -360,32 +317,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section id="characters" class="characters-section" aria-labelledby="characters-title" tabindex="-1">
-      <div class="shell">
-      <SectionHeading title="暗影人物档案" description="从伍六七到青凤，翻看七位角色在原站留下的肖像、语录与回顾。" id="characters-title" />
-      <div class="cast-archive">
-        <div class="cast-index">
-          <div class="character-filters" role="group" aria-label="筛选刺客档案"><button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部 {{ characters.length }}</button><button type="button" :aria-pressed="showFavorites" @click="showFavorites = true">已收藏 {{ favorites.length }}</button></div>
-          <div class="character-selector" role="group" aria-label="选择刺客">
-            <button v-for="person in visibleCharacters" :key="person.id" :data-index="characters.indexOf(person)" type="button" :aria-pressed="activeCharacter === person" :style="{ '--portrait-accent': person.accent }" @click="selectCharacter(characters.indexOf(person))" @keydown="onSelectorKey($event, characters.indexOf(person))">
-              <img :src="characterThumbnail(person.image)" :srcset="characterSrcset(person.image)" :sizes="activeCharacter === person ? castImageSizes : '110px'" alt="" loading="lazy" decoding="async" />
-              <strong>{{ person.name }}</strong>
-            </button>
-          </div>
-          <p v-if="showFavorites && !visibleCharacters.length" class="character-empty">还没有收藏的角色。<button type="button" @click="showFavorites = false">查看全部档案</button></p>
-        </div>
-      <div class="character-showcase" :data-character="activeCharacter.id" :style="{ '--accent': activeCharacter.accent }" @pointermove="onTilt" @pointerleave="resetTilt">
-        <div class="character-showcase-copy">
-          <div aria-live="polite"><h3>{{ activeCharacter.name }}</h3></div>
-          <p>{{ activeCharacter.archiveLead }}</p>
-          <figure class="cast-quote"><blockquote>{{ activeCharacter.quotes[0] }}</blockquote><figcaption>原站收录语录</figcaption></figure>
-          <div class="character-actions"><RouterLink class="blade-button" :to="`/character/${activeCharacter.id}`">查看完整档案</RouterLink><button class="favorite-button" type="button" :aria-pressed="favorites.includes(activeCharacter.id)" @click="toggleFavorite(activeCharacter.id)">{{ favorites.includes(activeCharacter.id) ? '已收藏' : '收藏角色' }}</button><RouterLink class="cast-story-link" to="/#story">进入剧情</RouterLink></div>
-        </div>
-      </div>
-      </div>
-      </div>
-    </section>
-
+    <CharacterArchive :reduced="reduced" />
     <section id="story" class="story-section" aria-labelledby="story-title" tabindex="-1">
       <div class="shell">
         <SectionHeading title="三幕分镜" description="从发廊的日常走进暗影组织，再回到伍六七想守护的人。下文含剧透。" id="story-title" />
@@ -483,7 +415,7 @@ onUnmounted(() => {
           <RouterLink to="/#chapter-05"><img :src="filmThumbnail(gallery[1].image)" alt="" loading="lazy" /><span>重返迷雾深处</span></RouterLink>
           <RouterLink to="/#seasons" @click="selectedSeason = seasons.length - 1"><img :src="posterThumbnail(seasons[4].image)" alt="" loading="lazy" /><span>回看记忆碎片</span></RouterLink>
         </nav>
-        <div class="credits-meta"><small>原站署名：heyunjian © 2024.12.17 My Html<br>人物、剧情与语录沿用原站文案。导读与画面解读为本站撰写。<br>非官方粉丝作品 · 图片公开发布许可待核实</small><button type="button" @click="backToTop">回到片头</button></div>
+        <div class="credits-meta"><button type="button" @click="backToTop">回到片头</button></div>
       </div>
     </section>
 
