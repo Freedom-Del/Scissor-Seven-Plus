@@ -63,36 +63,76 @@ export const storyActs = [
   { id: 'shadow', title: '暗影浮现', description: '与梅花十三和江主任相遇后，小岛上的生活和失落的身份开始交叠。', start: 3, end: 5 },
   { id: 'choice', title: '守护的选择', description: '记忆可以解释来处，决定去向的仍是他今天愿意守护的人。', start: 5, end: 7 },
 ].map(act => ({ ...act, chapters: chapters.slice(act.start, act.end) }))
+// 原站未标注静帧集号，只记录已知的季数。
 export const gallery = [
   {
     "title": "无眼法师的预言",
     "visualNote": "两道人影隔在斜立的石柱之间。先看画面留出的距离，再看亮部如何把视线引向右侧。",
-    "image": "/assets/微信图片_20241215120904.webp"
+    "image": "/assets/微信图片_20241215120904.webp",
+    details: {
+      english: "The Seer’s Prophecy",
+      shot: '远景', cast: [{ name: '无眼法师' }],
+      context: '预言把命运的疑问留给听者。石柱隔开两道人影，也把这场对话的距离留在画面里。',
+    }
   },
   {
     "title": "青凤与首领之战",
     "visualNote": "前景披风几乎切开画面，左侧的亮紫剪影则让远处的人物仍然醒目。放大可以看清这种前后层次。",
-    "image": "/assets/微信图片_20241215120847.webp"
+    "image": "/assets/微信图片_20241215120847.webp",
+    details: {
+      english: "Qingfeng and the Chief",
+      shot: '纵深', season: 4, chapter: 'chapter-05',
+      cast: [{ name: '青凤', id: 'qingfeng' }, { name: '暗影刺客首领' }],
+      context: '青凤与暗影刺客首领正面交锋。他与组织间的矛盾，从暗处的谋划走到刀剑相向。',
+      quoteBy: 'qingfeng',
+    }
   },
   {
     "title": "赤牙与白狐之战",
     "visualNote": "近景把两张脸拉到同一高度，红色带状线条绕过角色，压缩了本来不宽的对峙空间。",
-    "image": "/assets/微信图片_20241215120842.webp"
+    "image": "/assets/微信图片_20241215120842.webp",
+    details: {
+      english: "Redtooth and White Fox",
+      shot: '对峙',
+      cast: [{ name: '赤牙', id: 'chiya' }, { name: '白狐', id: 'baihu' }],
+      context: '两位暗影刺客针锋相对。画面先让两人近距离对视，交锋的压力在出手前就已显现。',
+      quoteBy: 'baihu',
+    }
   },
   {
     "title": "伍六七大战黑鸟",
     "visualNote": "画面把人物悬在空中，衣摆和长发沿不同方向展开。灰阶背景让动作轮廓保持清晰。",
-    "image": "/assets/微信图片_20241215120832.webp"
+    "image": "/assets/微信图片_20241215120832.webp",
+    details: {
+      english: "Seven and Black Bird",
+      shot: '腾空', season: 4, chapter: 'chapter-06',
+      cast: [{ name: '伍六七', id: 'qi' }, { name: '黑鸟', id: 'heiniao' }],
+      context: '伍六七与黑鸟在空中接战。双方的身位、衣摆和长发，把迎击和追逼的方向交代得很清楚。',
+      quoteBy: 'heiniao',
+    }
   },
   {
     "title": "伍六七与玖的鏖战",
     "visualNote": "紫色和青色的弧光把静帧分成上下两层，人物藏在交错的亮线之间。适合用原图比例查看。",
-    "image": "/assets/微信图片_20241215120825.webp"
+    "image": "/assets/微信图片_20241215120825.webp",
+    details: {
+      english: "Seven and Jiu",
+      shot: '运动',
+      cast: [{ name: '伍六七', id: 'qi' }, { name: '玖' }],
+      context: '两人交手时，刀光先于身形掠过画面。目光循着两道弧线，可以读出攻势的来向。',
+    }
   },
   {
     "title": "伍六七与斯特国王子之战",
     "visualNote": "近景将视线推到眼睛和横向的手臂。与前几张宽构图对照，张力来自人物表情和视线。",
-    "image": "/assets/微信图片_20241215120837.webp"
+    "image": "/assets/微信图片_20241215120837.webp",
+    details: {
+      english: "Seven and the Prince",
+      shot: '特写',
+      cast: [{ name: '伍六七', id: 'qi' }, { name: '斯特国王子' }],
+      context: '伍六七与斯特国王子的对决收束到近身一瞬，抬臂与眼神让观众看清他应战时的神情。',
+      quoteBy: 'qi', quoteIndex: 2,
+    }
   }
 ]
 export const seasons = [

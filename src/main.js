@@ -9,6 +9,7 @@ import './styles/cinematic.css'
 import './styles/immersive.css'
 import './styles/exhibition.css'
 import './styles/character-archive.css'
+import './styles/cinema-gallery.css'
 
 if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/#')) {
   const preload = document.createElement('link')
