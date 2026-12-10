@@ -229,6 +229,11 @@ try {
   await writeFile(resolve(snapshots, 'phase4-desktop.png'), Buffer.from(desktopScreenshot.data, 'base64'))
   await writeFile(resolve(snapshots, 'phase6/01-hero-desktop.png'), Buffer.from(desktopScreenshot.data, 'base64'))
   assert.equal(await evaluate('document.querySelectorAll(".hero-word i").length'), 3)
+  assert.equal(await evaluate(`(() => {
+    const dark = getComputedStyle(document.querySelector('#characters')).backgroundColor
+    return ['gallery', 'seasons'].every(id => getComputedStyle(document.getElementById(id)).backgroundColor === dark)
+  })()`), true, '人物、静帧和海报展区应共享底色')
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".tour-start")).backgroundColor'), await evaluate('getComputedStyle(document.querySelector(".cinema-open")).backgroundColor'))
   await evaluate('document.querySelector(".cover-arrows button:last-child").focus()')
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', text: ' ', windowsVirtualKeyCode: 32 })
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 })

@@ -90,7 +90,7 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
 
 <template>
   <button class="skip-link" type="button" @click="skipToMain">跳到主要内容</button>
-  <header class="site-header" :class="{ 'site-header-scrolled': scrolled, 'site-header-cover': route.path === '/' && !activeSection }">
+  <header class="site-header" :class="{ 'site-header-scrolled': scrolled }">
     <div class="shell header-inner">
       <RouterLink class="brand" to="/" aria-label="暗影之境首页"><span class="brand-mark">七</span><span>暗影之境<small>SHADOW REALM</small></span></RouterLink>
       <nav class="desktop-nav" aria-label="主导航">
@@ -99,7 +99,7 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
         <RouterLink to="/#story" :class="{ 'section-active': activeSection === 'story' }">剧情</RouterLink>
         <RouterLink to="/#gallery" :class="{ 'section-active': activeSection === 'gallery' }">名场面</RouterLink>
         <RouterLink to="/#weapon" :class="{ 'section-active': activeSection === 'weapon' }">魔刀展厅</RouterLink>
-        <RouterLink to="/#seasons" :class="{ 'section-active': activeSection === 'seasons' }">动漫进程</RouterLink>
+        <RouterLink to="/#seasons" :class="{ 'section-active': activeSection === 'seasons' }">海报展</RouterLink>
       </nav>
       <nav v-if="route.path === '/' && activeSection !== 'credits'" class="scene-rail" aria-label="章节快速导航"><RouterLink v-for="(id, index) in ['characters', 'story', 'gallery', 'weapon', 'seasons']" :key="id" :to="`/#${id}`" :aria-label="`跳到第 ${index + 1} 幕`" :class="{ 'scene-rail-active': activeSection === id }"><span>{{ String(index + 1).padStart(2, '0') }}</span></RouterLink></nav>
       <RouterLink class="header-index" to="/#characters">七位刺客 <span>↗</span></RouterLink>
@@ -115,7 +115,7 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
       <RouterLink to="/#story" @click="menuOpen = false">剧情</RouterLink>
       <RouterLink to="/#gallery" @click="menuOpen = false">名场面</RouterLink>
       <RouterLink to="/#weapon" @click="menuOpen = false">魔刀展厅</RouterLink>
-      <RouterLink to="/#seasons" @click="menuOpen = false">动漫进程</RouterLink>
+      <RouterLink to="/#seasons" @click="menuOpen = false">海报展</RouterLink>
       <RouterLink v-for="person in characters" :key="person.id" :to="`/character/${person.id}`" @click="menuOpen = false">{{ person.name }}</RouterLink>
     </nav>
   </header>

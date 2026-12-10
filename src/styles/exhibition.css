@@ -1,38 +1,40 @@
 :root {
-  --vellum: #eee7d4;
-  --vellum-light: #f8f2e4;
-  --brush-ink: #261e1b;
-  --vermilion: #9e352b;
-  --vellum-rule: #89735c67;
+  --ink: #100c10;
+  --panel: #21171c;
+  --paper: #f3e9dc;
+  --muted: #cbbab0;
+  --line: #a8756759;
+  --seal: #96372e;
+  --seal-hover: #b74638;
+  --ember: #efaa91;
+  --exhibit-floor: #140e12;
+  --exhibit-floor-alt: #191116;
+  --sheet: #eee1cf;
+  --sheet-ink: #392520;
+  --display-face: 'STKaiti', 'KaiTi', serif;
 }
 
-:is(.story-section, .gallery-section, .seasons-section) {
-  background-color: var(--vellum);
-  color: var(--brush-ink);
-  background-image: repeating-linear-gradient(93deg, #31231304 0 1px, transparent 1px 4px), radial-gradient(ellipse at 18% 8%, #fff9e8 0, transparent 65%);
+.home-page :is(.characters-section, .story-section, .gallery-section, .weapon-section, .seasons-section, .credits-section) {
+  background: var(--exhibit-floor);
+  color: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
-.site-header, .site-header-scrolled { background: #f6eedc; color: var(--brush-ink); border-bottom-color: var(--vellum-rule); box-shadow: none }
-.brand, .site-header .desktop-nav a, .header-index, .motion-toggle, .quality-control select { color: var(--brush-ink) }
-.brand small { color: #695447 }
-.brand-mark { background: var(--vermilion); color: #fff2d7; clip-path: none }
-.site-header .desktop-nav .section-active, .site-header .desktop-nav a:hover { color: var(--vermilion); text-decoration-color: var(--vermilion) }
-.header-index, .motion-toggle, .quality-control, .quality-control select, .menu-button { border-color: var(--vellum-rule) }
-.quality-control, .menu-button { color: var(--brush-ink) }
-.quality-control select, .mobile-nav { background: var(--vellum-light) }
-.mobile-nav a, .mobile-nav button, .mobile-nav label, .mobile-nav select { color: var(--brush-ink) }
-.mobile-nav a { border-color: var(--vellum-rule) }
-.mobile-nav select { background: var(--vellum-light) }
-.scene-rail a { color: #56382a; background: #f6eedc; border-color: #9a7760; }
-.scene-rail .scene-rail-active { color: white; background: var(--vermilion); }
-.site-header a:focus-visible, .site-header button:focus-visible, .site-header select:focus-visible { outline-color: var(--vermilion) }
-.site-header.site-header-cover { background: #0b090c; color: #eee8df; border-bottom-color: #c69d8e35 }
-.site-header-cover :is(.brand, .header-index, .motion-toggle, .quality-control, .quality-control select, .menu-button),
-.site-header.site-header-cover .desktop-nav a { color: #ede6de }
-.site-header.site-header-cover .desktop-nav :is(.section-active, a:hover) { color: #ffc4ad; text-decoration-color: #c95341 }
-.site-header-cover .brand small { color: #bd9e94 }
-.site-header-cover :is(.header-index, .motion-toggle, .quality-control select, .menu-button) { border-color: #c69d8e55 }
-.site-header-cover .quality-control select { background: #1a1316 }
-.site-header.site-header-cover :is(a, button, select):focus-visible { outline-color: #f6b8a6 }
+.home-page :is(.story-section, .weapon-section, .credits-section) { background: var(--exhibit-floor-alt); }
+
+.site-header, .site-header-scrolled { background: #0c090d; color: var(--paper); border-color: var(--line); box-shadow: none }
+.site-header .brand-mark { background: var(--seal); color: var(--paper); clip-path: none }
+.site-header .brand small, .site-header .quality-control { color: var(--muted) }
+.site-header :is(.brand, .header-index, .motion-toggle, .quality-control select, .menu-button),
+.site-header .desktop-nav a { color: var(--paper) }
+.site-header .desktop-nav :is(.section-active, a:hover) { color: var(--ember); text-decoration-color: var(--seal-hover) }
+.site-header :is(.header-index, .motion-toggle, .quality-control select, .menu-button, .mobile-nav a, .mobile-nav button, .mobile-nav select) { border-color: var(--line) }
+.site-header :is(.quality-control select, .mobile-nav, .mobile-nav select, .mobile-motion-toggle) { background: var(--exhibit-floor-alt) }
+.site-header .mobile-nav :is(a, button, label, select) { color: var(--paper) }
+.scene-rail a { color: var(--muted); background: var(--ink); border-color: var(--line) }
+.scene-rail .scene-rail-active { color: var(--paper); background: var(--seal) }
+.site-header :is(a, button, select):focus-visible,
+:is(.home-page, .detail-page) :is(a, button, summary, input):focus-visible { outline-color: var(--ember) }
+
 
 .hero.scroll-cover { min-height: 0; background: #0b080b; color: #f3e9dc; border-bottom: 1px solid #9e463450 }
 .scroll-cover::before, .scroll-cover::after { display: none }
@@ -132,15 +134,18 @@
 .home-page :is(.characters-section, .story-section, .gallery-section, .weapon-section, .seasons-section) { padding-block: clamp(52px, 8vw, 108px) }
 .home-page .section-heading {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .58fr); gap: 9px 28px; align-items: end;
-  border-top: 1px solid currentColor; margin-bottom: clamp(23px, 4vw, 44px); padding-top: 13px;
+  border-top: 1px solid var(--line); margin-bottom: clamp(23px, 4vw, 44px); padding-top: 13px;
 }
-.home-page .section-heading > .eyebrow { grid-area: 1 / 1 / 2 / -1; margin: 0; padding: 0; border: 0 }
-.home-page .section-heading h2 { grid-area: 2 / 1 / 3 / 2; margin: 0; font-size: clamp(2.9rem, 6.8vw, 7.8rem); line-height: 1.02; letter-spacing: -.065em }
+.home-page .section-heading > .eyebrow { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; color: var(--ember); }
+.home-page .section-heading > .eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--seal-hover); }
+.home-page .section-heading h2 { grid-area: 2 / 1 / 3 / 2; margin: 0; font-size: clamp(2.9rem, 5.8vw, 6rem); font-family: var(--display-face); line-height: 1.02; letter-spacing: -.065em }
 .home-page .section-heading p { grid-area: 2 / 2 / 3 / 3; margin: 0; line-height: 1.64 }
-.home-page :is(.story-section, .gallery-section, .seasons-section) .section-heading :is(.eyebrow, h2 span) { color: #8a382a }
-.home-page :is(.story-section, .gallery-section, .seasons-section) .section-heading p { color: #56483b }
+.home-page :is(.section-heading p, .section-heading h2 span) { color: var(--muted) }
+.home-page .credits-copy .section-heading { margin-bottom: 0 }
+.home-page .credits-copy .section-heading h2 { display: block }
+.home-page .credits-copy .section-heading p { max-width: none }
 
-.characters-section { background: #241917; color: #f3e6d0 }
+
 .cast-archive { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); align-items: stretch; gap: 12px }
 .cast-index .character-filters { gap: 12px; border-block: 1px solid #c18f7259; margin-bottom: 9px }
 .cast-index .character-selector { display: flex; gap: 4px; height: clamp(290px, 34vw, 490px); margin: 0; padding: 0; overflow: hidden; border: 0 }
@@ -162,23 +167,23 @@
 .cast-index .character-selector strong { margin: 0; font: 700 clamp(.82rem, 1.6vw, 1.45rem)/1.2 'STKaiti', 'KaiTi', serif; text-wrap: balance; overflow-wrap: anywhere }
 .cast-index .character-selector button > span { color: #ffd3a9; align-self: auto; font-size: .72rem }
 .cast-index .character-selector button:focus-visible { outline-offset: -4px }
-.cast-archive .character-showcase { display: flex; min-height: 0; margin-top: 54px; background: #f5ead3; color: #301f1a; border: 0; border-bottom: 3px solid var(--accent) }
+.cast-archive .character-showcase { display: flex; min-height: 0; margin-top: 54px; background: var(--sheet); color: var(--sheet-ink); border: 0; border-bottom: 3px solid var(--accent) }
 .cast-archive .character-showcase-copy { min-width: 0; padding: clamp(17px, 3.1vw, 44px); }
-.cast-archive .character-showcase-copy h3 { color: #361d1b; font-size: clamp(2.5rem, 4.4vw, 5rem) }
+.cast-archive .character-showcase-copy h3 { color: var(--sheet-ink); font-size: clamp(2.5rem, 4.4vw, 5rem) }
 .cast-archive .character-showcase-copy p, .cast-archive .cast-quote blockquote { color: #4e382c }
 .cast-archive .cast-quote figcaption, .cast-archive .character-showcase-copy .eyebrow { color: #864030 }
 .cast-archive .character-showcase .favorite-button { color: #602b20; background: #fdf4e0; border-color: #ae7b66 }
 .cast-archive .character-showcase .favorite-button[aria-pressed='true'] { background: #e9d3b6; border-color: #853e2b }
 .cast-archive .character-actions { gap: 6px }
-.cast-archive .character-actions .blade-button { background: #913b2d; color: #fff2e4; padding-inline: 12px }
+
 
 .story-atlas {
-  --act-bg: #e9dbc2; --act-panel: #f6ecd8; --act-ink: #2f211a; --act-accent: #893d29;
+  --act-bg: #25181c; --act-panel: var(--panel); --act-ink: var(--paper); --act-accent: var(--ember);
   border: 1px solid color-mix(in srgb, var(--act-accent) 65%, transparent);
   background: var(--act-bg); color: var(--act-ink);
 }
-.story-atlas.act-shadow { --act-bg: #272b3b; --act-panel: #202437; --act-ink: #f6ebdc; --act-accent: #dac4f3 }
-.story-atlas.act-choice { --act-bg: #4a2720; --act-panel: #39231f; --act-ink: #fff0d8; --act-accent: #ffd093 }
+.story-atlas.act-shadow { --act-bg: #241f2d; --act-panel: #1e1826; --act-accent: #e0bce8 }
+.story-atlas.act-choice { --act-bg: #34221e; --act-panel: #291b1a; --act-accent: #f6c098 }
 .story-atlas .story-program { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 }
 .story-program button, .chapter-rail button {
   padding: 10px 8px; min-height: 48px; background: transparent; color: inherit; border: 0;
@@ -215,25 +220,50 @@
 .atlas-frame-leave-to { opacity: 0 }
 
 .home-page .cinema-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px }
-.home-page .cinema-stage { grid-template-columns: minmax(0, 1.6fr) minmax(0, .75fr); grid-template-rows: auto; color: #f9ead5; background: #241918; border-color: #775243 }
+.home-page .cinema-stage { grid-template-columns: minmax(0, 1.6fr) minmax(0, .75fr); grid-template-rows: auto; color: var(--paper); background: var(--panel); border-color: var(--line) }
 .home-page .cinema-info { display: flex; flex-direction: column; justify-content: center; }
 .home-page .cinema-info h3 { text-wrap: balance }
 .home-page .cinema-desk .gallery-grid {
   grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(88px, 10vw, 151px);
-  padding: 9px; gap: 6px; background: #382723;
+  padding: 9px; gap: 6px; background: var(--panel); border: 1px solid var(--line);
 }
 .home-page .gallery-caption { left: 5px; bottom: 6px; right: 4px }
 .home-page .gallery-caption strong { font-size: clamp(.8rem, 1.35vw, 1.25rem) }
-.weapon-section { background: #101c1e; color: #f4e8d1 }
-.weapon-frame { background: radial-gradient(ellipse at 48% 45%, #443138, #11191f 60%, #0d141c 88%) }
-.home-page .seasons-section { border-bottom: 1px solid #835534; }
-.poster-main { background: #d6bf95; border-color: #977247; box-shadow: 0 8px 25px #72543b2b }
+.weapon-frame { background: radial-gradient(ellipse at 48% 45%, #3a2140, var(--ink) 72%); border-color: var(--line); }
+.weapon-launch { background: var(--panel); border-color: var(--line); }
+.poster-main { background: var(--panel); border-color: var(--line); }
+.seasons-section .poster-copy :is(p, small) { color: var(--muted); }
+.seasons-section .poster-copy .eyebrow { color: var(--ember); }
+.poster-copy .season-tab { border-bottom-color: var(--line); }
+.poster-copy .season-tab-active { border-bottom-color: var(--ember); }
+.poster-copy .season-tab span { background: var(--ink); }
 .poster-main img { animation: film-cut .65s var(--ease-cut) both }
-.detail-hero { background: #e9dec5; color: var(--brush-ink); }
-.detail-heading :is(.eyebrow, .back-link, p) { color: #6e3526 }
-.detail-heading .favorite-button { color: #6e3526; border-color: #96604d }
-.detail-content { color: #f1e6d1 }
-.credits-section { background: #141928; }
+.detail-page { background: var(--exhibit-floor); color: var(--paper); }
+.detail-hero { background: radial-gradient(ellipse at 76% 36%, color-mix(in srgb, var(--accent) 18%, var(--panel)), var(--exhibit-floor) 69%); border-bottom-color: var(--line); }
+.detail-heading :is(.back-link, p), .detail-content p { color: var(--muted); }
+.detail-heading .eyebrow, .detail-content .eyebrow { color: var(--ember); }
+.detail-hero img { background: var(--panel); }
+.detail-quotes { background: var(--sheet); color: var(--sheet-ink); }
+.detail-quotes :is(h2, blockquote) { color: var(--sheet-ink); }
+.detail-quotes .eyebrow { color: #813a30; }
+:is(.detail-heading .favorite-button, .home-page :is(.cover-arrows button, .cinema-controls button:not(.cinema-open), .poster-main button, .weapon-controls button)) {
+  min-height: 44px; color: var(--paper); background: var(--ink); border: 1px solid var(--line);
+}
+:is(.detail-heading .favorite-button, .home-page :is(.cover-arrows button, .cinema-controls button:not(.cinema-open), .poster-main button, .weapon-controls button)):hover:not(:disabled) {
+  background: var(--panel); border-color: var(--ember);
+}
+.home-page :is(.tour-start, .character-actions .blade-button, .cinema-controls .cinema-open, .weapon-launch button, .credits-meta button, .tour-controls .tour-next) {
+  min-height: 44px; color: var(--paper); background: var(--seal); border: 1px solid var(--seal); clip-path: none; padding-inline: 14px;
+}
+.home-page :is(.tour-start, .character-actions .blade-button, .cinema-controls .cinema-open, .weapon-launch button, .credits-meta button, .tour-controls .tour-next):hover:not(:disabled) {
+  background: var(--seal-hover); border-color: var(--seal-hover);
+}
+.home-page :is(.cover-exhibit .hero-shots button, .cinema-controls .film-play, .tour-controls button)[aria-pressed='true'],
+.detail-heading .favorite-button[aria-pressed='true'] {
+  background: #482521; color: #ffd7c2; border-color: var(--ember);
+}
+.tour-dock { background: var(--exhibit-floor-alt); border-color: var(--seal-hover); }
+
 .ember-finale .ember-surface { position: absolute; z-index: 2; inset: 0; width: 100%; margin: 0; padding: 0; background: transparent; border: 0; cursor: crosshair }
 .ember-finale .ember-surface:hover { background: transparent }
 .ember-finale .ember-surface:focus-visible { outline-offset: -5px }

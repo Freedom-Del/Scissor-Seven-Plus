@@ -477,7 +477,9 @@ onUnmounted(() => {
     <section id="credits" class="credits-section" aria-labelledby="credits-title" tabindex="-1">
       <EmberFinale :image="assetUrl(heroScenes[1].image)" :reduced="reduced" :quality="quality" />
       <div class="shell credits-inner">
-        <div class="credits-copy"><h2 id="credits-title">散场之后</h2><p>仍然想追一条线索？选一张图，回到相关档案、分镜或海报。</p></div>
+        <div class="credits-copy">
+          <SectionHeading number="06" label="AFTER THE SHOW" title="散场之后" description="选一张图，回到相关档案、分镜或海报。" id="credits-title" />
+        </div>
         <nav class="credits-revisit" aria-label="继续探索">
           <RouterLink to="/character/qi"><img :src="characterThumbnail(characters[0].image)" :srcset="characterSrcset(characters[0].image)" sizes="(max-width: 760px) 100vw, 520px" alt="" loading="lazy" /><span>重读伍六七档案 ↗</span></RouterLink>
           <RouterLink to="/#chapter-05"><img :src="filmThumbnail(gallery[1].image)" alt="" loading="lazy" /><span>重返迷雾深处 ↗</span></RouterLink>
