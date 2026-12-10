@@ -95,6 +95,8 @@ async function closeOpening() {
 }
 const activeChapter = ref(0)
 const activeAct = computed(() => storyActs.find(act => activeChapter.value >= act.start && activeChapter.value < act.end))
+const storyPages = ref(null)
+watch(activeChapter, () => storyPages.value?.scrollTo({ top: 0, behavior: 'instant' }), { flush: 'post' })
 const selectedSeason = ref(0)
 const activeSeason = computed(() => seasons[selectedSeason.value])
 function stepSeason(direction) { selectedSeason.value = (selectedSeason.value + direction + seasons.length) % seasons.length }
@@ -380,7 +382,7 @@ onUnmounted(() => {
             <Transition name="atlas-frame">
               <figure :key="activeChapter" class="story-visual"><img :src="assetUrl(chapters[activeChapter].image)" alt="" loading="lazy" decoding="async" /></figure>
             </Transition>
-            <div class="story-pages">
+            <div ref="storyPages" class="story-pages" data-lenis-prevent tabindex="0" role="region" aria-label="分镜文字">
               <header class="atlas-act"><p>{{ activeAct.description }}</p></header>
               <article v-for="(chapter, index) in chapters" v-show="activeChapter === index" :id="chapter.id" :key="chapter.id" class="story-chapter" :aria-labelledby="`${chapter.id}-title`">
                 <div class="story-copy">

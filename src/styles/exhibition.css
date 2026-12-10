@@ -181,11 +181,11 @@
 .story-program button { display: grid; justify-items: center; gap: 3px; }
 .story-program button[aria-pressed='true'], .chapter-rail button[aria-current] { background: var(--act-panel); box-shadow: inset 0 -3px var(--act-accent) }
 .story-program button strong { color: inherit; font-size: clamp(1.05rem, 2.6vw, 2.2rem) }
-.story-stage { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); min-height: clamp(360px, 36vw, 500px); background: var(--act-panel) }
+.story-stage { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); grid-template-rows: minmax(0, 1fr); height: clamp(405px, 38vw, 540px); background: var(--act-panel) }
 .story-stage .story-visual { position: relative; grid-area: 1 / 1; margin: 0; padding: 0; height: 100%; min-height: 0; background: #201b22; overflow: hidden }
 .story-stage .story-visual img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover }
 .story-stage .story-visual::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 36px #150b1770; }
-.story-stage .story-pages { grid-area: 1 / 2; display: grid; align-content: center; padding: clamp(20px, 4.2vw, 68px) }
+.story-stage .story-pages { grid-area: 1 / 2; display: grid; min-height: 0; overflow-y: auto; align-content: safe center; padding: clamp(20px, 4.2vw, 68px); scrollbar-width: thin; scrollbar-color: var(--act-accent) var(--act-panel) }
 .atlas-act { border-bottom: 1px solid color-mix(in srgb, var(--act-accent) 50%, transparent); padding-bottom: 12px; font-size: .85rem; }
 .atlas-act span { color: var(--act-accent); font-weight: 700; }
 .atlas-act p { margin: 5px 0 0; line-height: 1.6 }
@@ -301,8 +301,9 @@
   .cast-index .character-selector button { flex: 1 0 46px; }
   .cast-index .character-selector button[aria-pressed='true'] { flex: 3 0 105px; }
   .story-stage, .home-page .cinema-stage { grid-template-columns: minmax(0, 1fr); }
+  .story-stage { grid-template-rows: auto auto; height: auto; }
   .story-stage .story-visual { grid-area: 1 / 1; height: auto; aspect-ratio: 1.65; }
-  .story-stage .story-pages { grid-area: 2 / 1; }
+  .story-stage .story-pages { grid-area: 2 / 1; height: clamp(350px, 100vw, 425px); }
   .story-atlas .chapter-rail button span { font-size: .85rem; }
   .tour-controls button { padding-inline: 7px; font-size: .88rem; }
   .home-page .cinema-desk .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(80px, 22vw, 125px); }

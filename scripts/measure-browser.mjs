@@ -475,6 +475,48 @@ try {
   await evaluate('document.querySelector(".story-program button:last-child").dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight", bubbles:true}))')
   assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '平凡与传奇')
 
+
+  for (const width of [390, 1440]) {
+    await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 900 })
+    await command('Page.navigate', { url: `http://127.0.0.1:4184/?storyFrame=${width}#/#story` })
+    await pause(650)
+    const measure = () => evaluate(`(() => {
+      const atlas = document.querySelector('.story-atlas')
+      const size = element => [element.clientWidth, element.clientHeight]
+      return { atlas: size(atlas), pictures: [...atlas.querySelectorAll('.story-visual')].map(size) }
+    })()`)
+    const initial = await measure()
+    for (let index = 0; index < 7; index++) {
+      await evaluate(`document.querySelectorAll('.chapter-rail button')[${index}].click()`)
+      await pause(50)
+      const during = await measure()
+      assert.deepEqual(during.atlas, initial.atlas, `分镜切换时外框跳动：${width}px，第 ${index + 1} 章`)
+      for (const picture of during.pictures) assert.deepEqual(picture, initial.pictures[0])
+    }
+    await evaluate('document.querySelector("#chapter-07 details").open = true')
+    const pointer = await evaluate(`(() => {
+      const pages = document.querySelector('.story-pages')
+      pages.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const rect = pages.getBoundingClientRect()
+      return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) }
+    })()`)
+    await command('Input.dispatchMouseEvent', { type: 'mouseWheel', ...pointer, deltaX: 0, deltaY: 190 })
+    await pause(250)
+    assert.ok(await evaluate('document.querySelector(".story-pages").scrollTop > 0'))
+    const expanded = await measure()
+    assert.deepEqual(expanded.atlas, initial.atlas, `展开正文时外框跳动：${width}px`)
+    assert.ok(await evaluate(`(() => {
+      const pages = document.querySelector('.story-pages')
+      pages.scrollTop = pages.scrollHeight
+      return pages.scrollTop > 0 &&
+        document.querySelector('#chapter-07 details p').getBoundingClientRect().bottom <= pages.getBoundingClientRect().bottom
+    })()`), '展开正文应能滚动到结尾')
+    await evaluate('document.querySelector(".chapter-rail button:nth-child(5)").click()')
+    assert.equal(await evaluate('document.querySelector(".story-pages").scrollTop'), 0)
+    await pause(700)
+    await writeFile(resolve(snapshots, `story-fixed-${width}.png`), Buffer.from((await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
+  }
+
   const viewports = []
   for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
     await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 900 })
