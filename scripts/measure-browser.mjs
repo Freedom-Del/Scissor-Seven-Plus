@@ -210,7 +210,7 @@ try {
   await command('Emulation.setDeviceMetricsOverride', { width: 2448, height: 1098, deviceScaleFactor: 1, mobile: false })
   await command('Page.navigate', { url: 'http://127.0.0.1:4184/?chapterLink=1#/#chapter-05' })
   await pause(900)
-  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '05迷雾深处')
+  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '迷雾深处')
   assert.equal(await evaluate('document.querySelector(".story-program [aria-pressed=true]").id'), 'act-shadow')
   const fifthChapter = await evaluate('(() => { const stage = document.querySelector(".story-stage"); return { height: stage.getBoundingClientRect().height, visual: stage.querySelector(".story-visual").getBoundingClientRect().height, image: stage.querySelector("img").getBoundingClientRect().height } })()')
   assert.ok(fifthChapter.height > 250 && fifthChapter.height < 800, `第五章分镜高度不对：${fifthChapter.height}`)
@@ -229,6 +229,8 @@ try {
   await writeFile(resolve(snapshots, 'phase4-desktop.png'), Buffer.from(desktopScreenshot.data, 'base64'))
   await writeFile(resolve(snapshots, 'phase6/01-hero-desktop.png'), Buffer.from(desktopScreenshot.data, 'base64'))
   assert.equal(await evaluate('document.querySelectorAll(".hero-word i").length'), 3)
+  assert.equal(await evaluate('document.querySelector(".cover-arrows button:last-child").textContent.trim()'), '下一幅')
+  assert.ok(await evaluate(`[...document.querySelectorAll('button, a')].every(control => !/[↗↑↓←→▶☆★✦×☰]/.test(control.textContent))`))
   assert.equal(await evaluate(`(() => {
     const dark = getComputedStyle(document.querySelector('#characters')).backgroundColor
     return ['gallery', 'seasons'].every(id => getComputedStyle(document.getElementById(id)).backgroundColor === dark)
@@ -285,7 +287,6 @@ try {
   await evaluate('document.querySelector(".cinema-desk").scrollIntoView({behavior:"instant",block:"center"})')
   await pause(900)
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".gallery-grid")).display'), 'grid')
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".scene-rail")).display'), 'none')
   assert.equal(await evaluate('document.querySelectorAll(".gallery-grid button").length'), 6)
   await evaluate(`document.querySelector('.cinema-controls button[aria-label="下一张静帧"]').click()`)
   assert.match(await evaluate('document.querySelector(".cinema-info p").textContent'), /前景披风/)
@@ -325,7 +326,6 @@ try {
   await pause(450)
   assert.ok(await evaluate('parseFloat(document.querySelector(".page-progress").style.transform.slice(7))') > .9)
   assert.match(await evaluate('document.querySelector("#credits").textContent'), /heyunjian/)
-  assert.equal(await evaluate('document.querySelector(".scene-rail") === null'), true)
   await writeFile(resolve(snapshots, 'phase5/10-credits.png'), Buffer.from((await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
 
   await evaluate('window.scrollTo(0, 0); document.querySelectorAll(".hero-shots button")[1].click()')
@@ -356,7 +356,7 @@ try {
   for (const [index, section] of tourSections.entries()) {
     await pause(220)
     assert.equal(await evaluate('location.hash'), `#/#${section}`)
-    assert.match(await evaluate('document.querySelector(".tour-status small").textContent'), new RegExp(`^${index + 1} / 6$`))
+    assert.equal(await evaluate('document.querySelector(".tour-position").textContent'), `第 ${index + 1} 站，共 6 站`)
     assert.equal(await evaluate('document.activeElement.className'), 'tour-dock')
     if (section === 'story') {
       await writeFile(resolve(snapshots, 'tour-story.png'), Buffer.from((await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
@@ -424,9 +424,9 @@ try {
   await pause(550)
   assert.equal(await evaluate('document.querySelector(".story-program [aria-pressed=true]").id'), 'act-shadow')
   await evaluate('document.querySelector(".story-program button:last-child").click()')
-  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '06守护之念')
+  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '守护之念')
   await evaluate('document.querySelector(".story-program button:last-child").dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight", bubbles:true}))')
-  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '07平凡与传奇')
+  assert.equal(await evaluate('document.querySelector(".chapter-rail [aria-current]").textContent.trim()'), '平凡与传奇')
 
   const viewports = []
   for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {

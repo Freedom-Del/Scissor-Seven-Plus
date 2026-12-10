@@ -92,7 +92,7 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
   <button class="skip-link" type="button" @click="skipToMain">跳到主要内容</button>
   <header class="site-header" :class="{ 'site-header-scrolled': scrolled }">
     <div class="shell header-inner">
-      <RouterLink class="brand" to="/" aria-label="暗影之境首页"><span class="brand-mark">七</span><span>暗影之境<small>SHADOW REALM</small></span></RouterLink>
+      <RouterLink class="brand" to="/" aria-label="暗影之境首页"><span class="brand-mark">七</span><span>暗影之境</span></RouterLink>
       <nav class="desktop-nav" aria-label="主导航">
         <RouterLink to="/" :class="{ 'section-active': route.path === '/' && !activeSection }">首页</RouterLink>
         <RouterLink to="/#characters" :class="{ 'section-active': activeSection === 'characters' }">刺客档案</RouterLink>
@@ -101,11 +101,9 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
         <RouterLink to="/#weapon" :class="{ 'section-active': activeSection === 'weapon' }">魔刀展厅</RouterLink>
         <RouterLink to="/#seasons" :class="{ 'section-active': activeSection === 'seasons' }">海报展</RouterLink>
       </nav>
-      <nav v-if="route.path === '/' && activeSection !== 'credits'" class="scene-rail" aria-label="章节快速导航"><RouterLink v-for="(id, index) in ['characters', 'story', 'gallery', 'weapon', 'seasons']" :key="id" :to="`/#${id}`" :aria-label="`跳到第 ${index + 1} 幕`" :class="{ 'scene-rail-active': activeSection === id }"><span>{{ String(index + 1).padStart(2, '0') }}</span></RouterLink></nav>
-      <RouterLink class="header-index" to="/#characters">七位刺客 <span>↗</span></RouterLink>
       <button class="motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
       <label class="quality-control">画质 <select v-model="quality" aria-label="画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
-      <button class="menu-button" type="button" aria-controls="mobile-menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">{{ menuOpen ? '关闭' : '菜单' }} <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span></button>
+      <button class="menu-button" type="button" aria-controls="mobile-menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">{{ menuOpen ? '关闭' : '菜单' }}</button>
     </div>
     <nav v-if="menuOpen" id="mobile-menu" class="mobile-nav" aria-label="移动导航">
       <button class="mobile-motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
@@ -125,9 +123,9 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
 
   <footer v-if="route.path !== '/'" class="site-footer">
     <div class="shell footer-inner">
-      <div><span class="eyebrow">SCISSOR SEVEN · SHADOW REALM</span><p class="footer-title">一念成魔<br>一念守护</p></div>
-      <div class="footer-note"><p>基于原有《刺客伍六七》图文素材制作的非官方粉丝作品。人物介绍、语录和感悟沿用原站作者文案，不代表官方设定。</p><small>原站署名：heyunjian © 2024.12.17 My Html</small><RouterLink to="/">返回首页 ↑</RouterLink></div>
+      <div><p class="footer-title">一念成魔<br>一念守护</p></div>
+      <div class="footer-note"><p>基于原有《刺客伍六七》图文素材制作的非官方粉丝作品。人物介绍、语录和感悟沿用原站作者文案，不代表官方设定。</p><small>原站署名：heyunjian © 2024.12.17 My Html</small><RouterLink to="/">返回首页</RouterLink></div>
     </div>
   </footer>
-  <button v-if="scrolled" class="back-top" type="button" aria-label="返回顶部" @click="backToTop">↑</button>
+  <button v-if="scrolled" class="back-top" type="button" aria-label="返回顶部" @click="backToTop">回顶部</button>
 </template>

@@ -63,21 +63,21 @@ onBeforeUnmount(() => {
       </div>
       <header class="opening-header">
         <h2 id="opening-title">刺客伍六七 · 片头</h2>
-        <button type="button" class="opening-close" @click="emit('close')" autofocus>关闭 ×</button>
+        <button type="button" class="opening-close" @click="emit('close')" autofocus>关闭</button>
       </header>
       <div class="opening-footer">
         <div class="opening-copy" :aria-live="playing ? 'off' : 'polite'">
-          <div :key="frame.title"><small>0{{ index + 1 }} / 0{{ scenes.length }}</small><p class="opening-beat">{{ frame.title }}</p><p>{{ frame.caption }}</p></div>
+          <div :key="frame.title"><p class="opening-beat">{{ frame.title }}</p><p>{{ frame.caption }}</p></div>
         </div>
         <div class="opening-controls">
           <div class="opening-frames" aria-label="选择片头镜头" role="group">
             <button v-for="(scene, number) in scenes" :key="scene.title" type="button" :aria-current="number === index ? 'step' : undefined" @click="selectFrame(number)">
-              <span aria-hidden="true">0{{ number + 1 }}</span> {{ scene.title }}
+              {{ scene.title }}
             </button>
           </div>
           <div class="opening-actions">
             <button v-if="!reduced" class="opening-play" type="button" @click="togglePlayback">{{ playing ? '暂停片头' : finished ? '重播片头' : '播放片头' }}</button>
-            <button type="button" class="opening-continue" @click="emit('continue')">进入导览 ↗</button>
+            <button type="button" class="opening-continue" @click="emit('continue')">进入导览</button>
           </div>
         </div>
       </div>

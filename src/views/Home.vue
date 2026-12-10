@@ -329,10 +329,9 @@ onUnmounted(() => {
     <section class="hero scroll-cover" aria-labelledby="hero-title">
       <div class="hero-inner shell">
         <div class="hero-copy">
-          <span class="cover-imprint">暗影之境</span>
           <h1 id="hero-title" aria-label="刺客伍六七"><span aria-hidden="true">刺客</span><strong class="hero-word" aria-hidden="true"><i v-for="glyph in ['伍', '六', '七']" :key="glyph">{{ glyph }}</i></strong></h1>
           <p class="hero-tagline">忘了自己是谁，仍要决定为谁出手。</p>
-          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="goToStop(0)">进入展厅 <span aria-hidden="true">↗</span></button><RouterLink class="hero-story-link" to="/#characters">人物档案 ↓</RouterLink></div>
+          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="goToStop(0)">进入展厅</button><RouterLink class="hero-story-link" to="/#characters">人物档案</RouterLink></div>
         </div>
         <div class="cover-exhibit" @keydown.left.prevent="stepHeroShot(-1)" @keydown.right.prevent="stepHeroShot(1)">
           <div class="cover-picture" @pointermove="onHeroMove" @pointerleave="onHeroLeave"
@@ -345,16 +344,16 @@ onUnmounted(() => {
             </Transition>
             <div class="hero-shade" aria-hidden="true"></div>
             <CoverAsh :shot="heroShot" :reduced="reduced" :quality="quality" />
-            <div class="cover-note" aria-live="polite"><small>0{{ heroShot + 1 }} / 03</small><strong>{{ heroScene.title }}</strong><span>{{ heroScene.caption }}</span></div>
+            <div class="cover-note" aria-live="polite"><strong>{{ heroScene.title }}</strong><span>{{ heroScene.caption }}</span></div>
           </div>
           <div class="cover-controls shell">
             <div class="hero-shots" role="group" aria-label="切换卷首画面">
-              <button v-for="(scene, index) in heroScenes" :key="scene.title" type="button" :aria-pressed="heroShot === index" @click="selectHeroShot(index)"><small>0{{ index + 1 }}</small>{{ scene.title }}</button>
-              <button ref="openingButton" class="opening-trigger" type="button" aria-haspopup="dialog" @click="openingFilm = true"><span aria-hidden="true">▶</span> 看片头</button>
+              <button v-for="(scene, index) in heroScenes" :key="scene.title" type="button" :aria-pressed="heroShot === index" @click="selectHeroShot(index)">{{ scene.title }}</button>
+              <button ref="openingButton" class="opening-trigger" type="button" aria-haspopup="dialog" @click="openingFilm = true">看片头</button>
             </div>
             <div class="cover-arrows" role="group" aria-label="切换镜头">
-              <button type="button" aria-label="上一幅" @click="stepHeroShot(-1)">←</button>
-              <button type="button" aria-label="下一幅" @click="stepHeroShot(1)">→</button>
+              <button type="button" aria-label="上一幅" @click="stepHeroShot(-1)">上一幅</button>
+              <button type="button" aria-label="下一幅" @click="stepHeroShot(1)">下一幅</button>
             </div>
           </div>
         </div>
@@ -363,24 +362,24 @@ onUnmounted(() => {
 
     <section id="characters" class="characters-section" aria-labelledby="characters-title" tabindex="-1">
       <div class="shell">
-      <SectionHeading number="01" label="THE ASSASSINS" title="暗影人物档案" description="从伍六七到青凤，翻看七位角色在原站留下的肖像、语录与回顾。" id="characters-title" />
+      <SectionHeading title="暗影人物档案" description="从伍六七到青凤，翻看七位角色在原站留下的肖像、语录与回顾。" id="characters-title" />
       <div class="cast-archive">
         <div class="cast-index">
           <div class="character-filters" role="group" aria-label="筛选刺客档案"><button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部 {{ characters.length }}</button><button type="button" :aria-pressed="showFavorites" @click="showFavorites = true">已收藏 {{ favorites.length }}</button></div>
           <div class="character-selector" role="group" aria-label="选择刺客">
             <button v-for="person in visibleCharacters" :key="person.id" :data-index="characters.indexOf(person)" type="button" :aria-pressed="activeCharacter === person" :style="{ '--portrait-accent': person.accent }" @click="selectCharacter(characters.indexOf(person))" @keydown="onSelectorKey($event, characters.indexOf(person))">
               <img :src="characterThumbnail(person.image)" :srcset="characterSrcset(person.image)" :sizes="activeCharacter === person ? castImageSizes : '110px'" alt="" loading="lazy" decoding="async" />
-              <span>{{ String(person.index).padStart(2, '0') }} <span v-if="favorites.includes(person.id)" class="favorite-mark" aria-label="已收藏">★</span></span><strong>{{ person.name }}</strong>
+              <strong>{{ person.name }}</strong>
             </button>
           </div>
           <p v-if="showFavorites && !visibleCharacters.length" class="character-empty">还没有收藏的角色。<button type="button" @click="showFavorites = false">查看全部档案</button></p>
         </div>
       <div class="character-showcase" :data-character="activeCharacter.id" :style="{ '--accent': activeCharacter.accent }" @pointermove="onTilt" @pointerleave="resetTilt">
         <div class="character-showcase-copy">
-          <div aria-live="polite"><span class="eyebrow">{{ activeCharacter.en }}</span><h3>{{ activeCharacter.name }}</h3></div>
+          <div aria-live="polite"><h3>{{ activeCharacter.name }}</h3></div>
           <p>{{ activeCharacter.archiveLead }}</p>
           <figure class="cast-quote"><blockquote>{{ activeCharacter.quotes[0] }}</blockquote><figcaption>原站收录语录</figcaption></figure>
-          <div class="character-actions"><RouterLink class="blade-button" :to="`/character/${activeCharacter.id}`">查看完整档案 <span aria-hidden="true">↗</span></RouterLink><button class="favorite-button" type="button" :aria-pressed="favorites.includes(activeCharacter.id)" @click="toggleFavorite(activeCharacter.id)">{{ favorites.includes(activeCharacter.id) ? '★ 已收藏' : '☆ 收藏角色' }}</button><RouterLink class="cast-story-link" to="/#story">进入剧情 ↗</RouterLink></div>
+          <div class="character-actions"><RouterLink class="blade-button" :to="`/character/${activeCharacter.id}`">查看完整档案</RouterLink><button class="favorite-button" type="button" :aria-pressed="favorites.includes(activeCharacter.id)" @click="toggleFavorite(activeCharacter.id)">{{ favorites.includes(activeCharacter.id) ? '已收藏' : '收藏角色' }}</button><RouterLink class="cast-story-link" to="/#story">进入剧情</RouterLink></div>
         </div>
       </div>
       </div>
@@ -389,12 +388,12 @@ onUnmounted(() => {
 
     <section id="story" class="story-section" aria-labelledby="story-title" tabindex="-1">
       <div class="shell">
-        <SectionHeading number="02" label="THE STORY" title="三幕分镜" description="从发廊的日常走进暗影组织，再回到伍六七想守护的人。下文含剧透。" id="story-title" />
+        <SectionHeading title="三幕分镜" description="从发廊的日常走进暗影组织，再回到伍六七想守护的人。下文含剧透。" id="story-title" />
         <div class="story-atlas" :class="`act-${activeAct.id}`"
           @keydown.left.prevent="activeChapter = Math.max(0, activeChapter - 1)" @keydown.right.prevent="activeChapter = Math.min(chapters.length - 1, activeChapter + 1)">
           <nav class="story-program" aria-label="选择一幕">
-            <button v-for="(act, index) in storyActs" :id="`act-${act.id}`" :key="act.id" type="button" :aria-pressed="activeAct.id === act.id" @click="activeChapter = act.start">
-              <small>第 {{ index + 1 }} 幕</small><strong>{{ act.title }}</strong>
+            <button v-for="act in storyActs" :id="`act-${act.id}`" :key="act.id" type="button" :aria-pressed="activeAct.id === act.id" @click="activeChapter = act.start">
+              <strong>{{ act.title }}</strong>
             </button>
           </nav>
           <div class="story-stage">
@@ -402,23 +401,22 @@ onUnmounted(() => {
               <figure :key="activeChapter" class="story-visual"><img :src="assetUrl(chapters[activeChapter].image)" alt="" loading="lazy" decoding="async" /></figure>
             </Transition>
             <div class="story-pages">
-              <header class="atlas-act"><span> {{ activeAct.title }}</span><p>{{ activeAct.description }}</p></header>
+              <header class="atlas-act"><p>{{ activeAct.description }}</p></header>
               <article v-for="(chapter, index) in chapters" v-show="activeChapter === index" :id="chapter.id" :key="chapter.id" class="story-chapter" :aria-labelledby="`${chapter.id}-title`">
                 <div class="story-copy">
-                  <span class="eyebrow">第 {{ index + 1 }} 章 / {{ chapters.length }}</span>
                   <h4 :id="`${chapter.id}-title`">{{ chapter.title }}</h4>
                   <div class="reading-note"><p>{{ chapter.readingNote }}</p></div>
                   <details class="chapter-original"><summary>阅读原站正文</summary><p>{{ chapter.paragraph }}</p></details>
-                  <RouterLink v-if="chapter.id === 'chapter-02'" class="archive-link" to="/character/qi">翻阅伍六七档案 ↗</RouterLink>
-                  <RouterLink v-else-if="chapter.id === 'chapter-05'" class="archive-link" to="/#gallery" @click="selectFrame(1)">看静帧 · 青凤与首领之战 ↗</RouterLink>
-                  <RouterLink v-else-if="chapter.id === 'chapter-07'" class="archive-link" to="/#seasons" @click="selectedSeason = seasons.length - 1">看海报 · 记忆碎片 ↗</RouterLink>
+                  <RouterLink v-if="chapter.id === 'chapter-02'" class="archive-link" to="/character/qi">翻阅伍六七档案</RouterLink>
+                  <RouterLink v-else-if="chapter.id === 'chapter-05'" class="archive-link" to="/#gallery" @click="selectFrame(1)">查看青凤与首领之战</RouterLink>
+                  <RouterLink v-else-if="chapter.id === 'chapter-07'" class="archive-link" to="/#seasons" @click="selectedSeason = seasons.length - 1">查看记忆碎片海报</RouterLink>
                 </div>
               </article>
             </div>
           </div>
           <nav class="chapter-rail" aria-label="剧情章节">
             <button v-for="(chapter, index) in chapters" :key="chapter.id" type="button" :aria-current="activeChapter === index ? 'step' : undefined" @click="activeChapter = index">
-              <small>{{ String(index + 1).padStart(2, '0') }}</small><span>{{ chapter.title }}</span>
+              <span>{{ chapter.title }}</span>
             </button>
           </nav>
         </div>
@@ -427,7 +425,7 @@ onUnmounted(() => {
 
     <section id="gallery" class="gallery-section" aria-labelledby="gallery-title" tabindex="-1">
       <div class="shell">
-      <SectionHeading number="03" label="BATTLE ARCHIVE" title="逐帧看名场面" description="从远景对峙到近身特写，沿着镜头读这六张原站静帧。" id="gallery-title" />
+      <SectionHeading title="逐帧看名场面" description="从远景对峙到近身特写，沿着镜头读这六张原站静帧。" id="gallery-title" />
       <div ref="filmDesk" class="cinema-desk" :class="{ 'cinema-playing': filmPlaying }" @keydown.left.prevent="stepFrame(-1)" @keydown.right.prevent="stepFrame(1)">
       <div class="cinema-stage">
         <div class="cinema-image">
@@ -440,18 +438,18 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="cinema-info">
-          <div :aria-live="filmPlaying ? 'off' : 'polite'"><span class="eyebrow">{{ shotTypes[selectedFrame] }} · 镜头 {{ selectedFrame + 1 }} / {{ gallery.length }}</span><h3>{{ activeFrame.title }}</h3><p>{{ activeFrame.visualNote }}</p></div>
-          <div class="cinema-controls"><button type="button" aria-label="上一张静帧" @click="stepFrame(-1)">←</button><button type="button" aria-label="下一张静帧" @click="stepFrame(1)">→</button><button v-if="!reduced" class="film-play" type="button" :aria-pressed="filmPlaying" aria-label="静帧连映" @click="toggleFilm">{{ filmLabel }}</button><button class="cinema-open" type="button" @click="openLightbox(selectedFrame)">放大查看 ↗</button></div>
+          <div :aria-live="filmPlaying ? 'off' : 'polite'"><span class="exhibit-position">{{ shotTypes[selectedFrame] }}（第 {{ selectedFrame + 1 }} 个镜头，共 {{ gallery.length }} 个）</span><h3>{{ activeFrame.title }}</h3><p>{{ activeFrame.visualNote }}</p></div>
+          <div class="cinema-controls"><button type="button" aria-label="上一张静帧" @click="stepFrame(-1)">上一张</button><button type="button" aria-label="下一张静帧" @click="stepFrame(1)">下一张</button><button v-if="!reduced" class="film-play" type="button" :aria-pressed="filmPlaying" aria-label="静帧连映" @click="toggleFilm">{{ filmLabel }}</button><button class="cinema-open" type="button" @click="openLightbox(selectedFrame)">放大查看</button></div>
         </div>
       </div>
-      <div class="gallery-grid" aria-label="选择名场面静帧"><button v-for="(item, index) in gallery" :key="item.image" type="button" class="gallery-item" :aria-label="`查看静帧：${item.title}`" :aria-pressed="selectedFrame === index" @click="selectFrame(index)"><img :src="filmThumbnail(item.image)" :alt="item.title" loading="lazy" decoding="async" /><span class="gallery-caption"><small>{{ String(index + 1).padStart(2, '0') }} / 06</small><strong>{{ item.title }}</strong></span></button></div>
+      <div class="gallery-grid" aria-label="选择名场面静帧"><button v-for="(item, index) in gallery" :key="item.image" type="button" class="gallery-item" :aria-label="`查看静帧：${item.title}`" :aria-pressed="selectedFrame === index" @click="selectFrame(index)"><img :src="filmThumbnail(item.image)" :alt="item.title" loading="lazy" decoding="async" /><span class="gallery-caption"><strong>{{ item.title }}</strong></span></button></div>
       </div>
       </div>
     </section>
 
     <section id="weapon" class="weapon-section" aria-labelledby="weapon-title" tabindex="-1">
       <div class="shell">
-        <SectionHeading number="04" label="CONCEPT WEAPON" title="魔刀千刃" accent=" · 碎刃实验室" description="同一把刀，完整与离散的轮廓截然不同。转到侧面再拉动碎裂滑杆，可以看清碎片之间的深度。本站概念模型。" id="weapon-title" />
+        <SectionHeading title="魔刀千刃" description="同一把刀，完整与离散的轮廓截然不同。转到侧面再拉动碎裂滑杆，可以看清碎片之间的深度。本站概念模型。" id="weapon-title" />
         <WeaponScene :reduced="reduced" :quality="quality" />
         <div class="weapon-guide" aria-label="展厅操作建议">
           <p><strong>观察轮廓</strong> 拖动刀身或用旋转按钮，从侧面看刀刃厚度。</p>
@@ -462,13 +460,13 @@ onUnmounted(() => {
     </section>
 
     <section id="seasons" class="seasons-section" aria-labelledby="seasons-title" tabindex="-1">
-      <div class="shell"><SectionHeading number="05" label="POSTER TIMELINE" title="海报里的故事" description="五张海报沿用原站收录顺序。逐张比较它们怎样用色彩、人物和留白改变叙事气氛。" id="seasons-title" />
+      <div class="shell"><SectionHeading title="海报里的故事" description="五张海报沿用原站收录顺序。逐张比较它们怎样用色彩、人物和留白改变叙事气氛。" id="seasons-title" />
         <div class="poster-exhibit" @keydown="onSeasonKey">
-          <div class="poster-main"><button type="button" aria-label="上一张海报" @click="stepSeason(-1)">←</button><img :key="activeSeason.image" :src="assetUrl(activeSeason.image)" :alt="`${activeSeason.title} 原站海报`" loading="lazy" decoding="async" /><button type="button" aria-label="下一张海报" @click="stepSeason(1)">→</button></div>
+          <div class="poster-main"><button type="button" aria-label="上一张海报" @click="stepSeason(-1)">上一张</button><img :key="activeSeason.image" :src="assetUrl(activeSeason.image)" :alt="`${activeSeason.title} 原站海报`" loading="lazy" decoding="async" /><button type="button" aria-label="下一张海报" @click="stepSeason(1)">下一张</button></div>
           <div class="poster-copy">
-            <div aria-live="polite"><span class="eyebrow">原站海报 {{ selectedSeason + 1 }} / {{ seasons.length }}</span><h3>{{ activeSeason.title }}</h3><p>{{ activeSeason.visualNote }}</p></div>
-            <div class="season-track" role="group" aria-label="选择海报"><button v-for="(item, index) in seasons" :key="item.image" type="button" class="season-tab" :class="{ 'season-tab-active': selectedSeason === index }" :aria-label="`第 ${index + 1} 张：${item.title}`" :aria-pressed="selectedSeason === index" @click="selectedSeason = index"><img :src="posterThumbnail(item.image)" alt="" loading="lazy" decoding="async" /><span>{{ String(index + 1).padStart(2, '0') }}</span></button></div>
-            <small>展示顺序取自原站，年份与官方季数尚未核实。</small>
+            <div aria-live="polite"><h3>{{ activeSeason.title }}</h3><p>{{ activeSeason.visualNote }}</p></div>
+            <div class="season-track" role="group" aria-label="选择海报"><button v-for="(item, index) in seasons" :key="item.image" type="button" class="season-tab" :class="{ 'season-tab-active': selectedSeason === index }" :aria-label="`第 ${index + 1} 张：${item.title}`" :aria-pressed="selectedSeason === index" @click="selectedSeason = index"><img :src="posterThumbnail(item.image)" alt="" loading="lazy" decoding="async" /></button></div>
+            <p class="poster-note">按原站收录顺序展示，年份和官方季数待核实。</p>
           </div>
         </div>
       </div>
@@ -478,14 +476,14 @@ onUnmounted(() => {
       <EmberFinale :image="assetUrl(heroScenes[1].image)" :reduced="reduced" :quality="quality" />
       <div class="shell credits-inner">
         <div class="credits-copy">
-          <SectionHeading number="06" label="AFTER THE SHOW" title="散场之后" description="选一张图，回到相关档案、分镜或海报。" id="credits-title" />
+          <SectionHeading title="散场之后" description="选一张图，回到相关档案、分镜或海报。" id="credits-title" />
         </div>
         <nav class="credits-revisit" aria-label="继续探索">
-          <RouterLink to="/character/qi"><img :src="characterThumbnail(characters[0].image)" :srcset="characterSrcset(characters[0].image)" sizes="(max-width: 760px) 100vw, 520px" alt="" loading="lazy" /><span>重读伍六七档案 ↗</span></RouterLink>
-          <RouterLink to="/#chapter-05"><img :src="filmThumbnail(gallery[1].image)" alt="" loading="lazy" /><span>重返迷雾深处 ↗</span></RouterLink>
-          <RouterLink to="/#seasons" @click="selectedSeason = seasons.length - 1"><img :src="posterThumbnail(seasons[4].image)" alt="" loading="lazy" /><span>回看记忆碎片 ↗</span></RouterLink>
+          <RouterLink to="/character/qi"><img :src="characterThumbnail(characters[0].image)" :srcset="characterSrcset(characters[0].image)" sizes="(max-width: 760px) 100vw, 520px" alt="" loading="lazy" /><span>重读伍六七档案</span></RouterLink>
+          <RouterLink to="/#chapter-05"><img :src="filmThumbnail(gallery[1].image)" alt="" loading="lazy" /><span>重返迷雾深处</span></RouterLink>
+          <RouterLink to="/#seasons" @click="selectedSeason = seasons.length - 1"><img :src="posterThumbnail(seasons[4].image)" alt="" loading="lazy" /><span>回看记忆碎片</span></RouterLink>
         </nav>
-        <div class="credits-meta"><small>原站署名：heyunjian © 2024.12.17 My Html<br>人物、剧情与语录沿用原站文案。导读与画面解读为本站撰写。<br>非官方粉丝作品 · 图片公开发布许可待核实</small><button type="button" @click="backToTop">回到片头 ↑</button></div>
+        <div class="credits-meta"><small>原站署名：heyunjian © 2024.12.17 My Html<br>人物、剧情与语录沿用原站文案。导读与画面解读为本站撰写。<br>非官方粉丝作品 · 图片公开发布许可待核实</small><button type="button" @click="backToTop">回到片头</button></div>
       </div>
     </section>
 
@@ -493,23 +491,23 @@ onUnmounted(() => {
     <aside v-if="tourStop" ref="tourDock" class="tour-dock" aria-label="导览控制" tabindex="-1"
       @keydown.left.prevent="goToStop(tourIndex - 1)" @keydown.right.prevent="goToStop(tourIndex + 1)" @keydown.esc.stop="closeTour">
       <div class="tour-status" aria-live="polite">
-        <div><small>{{ tourIndex + 1 }} / {{ tourStops.length }}</small> <strong>{{ tourStop.title }}</strong></div>
+        <div><span class="tour-position">第 {{ tourIndex + 1 }} 站，共 {{ tourStops.length }} 站</span> <strong>{{ tourStop.title }}</strong></div>
         <p>{{ tourStop.cue }}</p>
       </div>
       <div class="tour-controls">
         <button type="button" @click="focusTourSection(true)">浏览内容</button>
-        <button type="button" aria-label="上一站" :disabled="tourIndex === 0" @click="goToStop(tourIndex - 1)">←</button>
-        <button v-if="tourIndex < tourStops.length - 1" class="tour-next" type="button" @click="goToStop(tourIndex + 1)">下一站 →</button>
+        <button type="button" aria-label="上一站" :disabled="tourIndex === 0" @click="goToStop(tourIndex - 1)">上一站</button>
+        <button v-if="tourIndex < tourStops.length - 1" class="tour-next" type="button" @click="goToStop(tourIndex + 1)">下一站</button>
         <button v-else class="tour-next" type="button" @click="closeTour">完成导览</button>
-        <button type="button" aria-label="退出导览" @click="closeTour">×</button>
+        <button type="button" aria-label="退出导览" @click="closeTour">退出</button>
       </div>
     </aside>
 
     <Teleport to="body"><div v-if="lightboxIndex >= 0" class="lightbox" role="dialog" aria-modal="true" :aria-label="`图片查看：${gallery[lightboxIndex].title}`" @click.self="closeLightbox" @keydown="onLightboxKey" @touchstart="touchStartX = $event.changedTouches[0].screenX" @touchend="onTouchEnd">
-      <button ref="closeButton" class="lightbox-close" type="button" aria-label="关闭图片" @click="closeLightbox">关闭 ×</button>
-      <button class="lightbox-prev" type="button" aria-label="上一张" @click="stepLightbox(-1)">←</button>
+      <button ref="closeButton" class="lightbox-close" type="button" aria-label="关闭图片" @click="closeLightbox">关闭</button>
+      <button class="lightbox-prev" type="button" aria-label="上一张" @click="stepLightbox(-1)">上一张</button>
       <figure :class="{ 'lightbox-original': lightboxOriginal }"><img v-if="!lightboxError" :key="`${lightboxIndex}-${imageRetry}`" :src="assetUrl(gallery[lightboxIndex].image)" :alt="gallery[lightboxIndex].title" @error="lightboxError = true" /><div v-else class="lightbox-error">图片加载失败。<button type="button" @click="imageRetry++; lightboxError = false">重试</button></div><figcaption>{{ lightboxIndex + 1 }} / {{ gallery.length }} · {{ gallery[lightboxIndex].title }}</figcaption><button class="lightbox-fit" type="button" :aria-pressed="lightboxOriginal" @click="lightboxOriginal = !lightboxOriginal">{{ lightboxOriginal ? '适应窗口' : '查看原图比例' }}</button><div class="lightbox-thumbs" aria-label="选择图片"><button v-for="(item, index) in gallery" :key="item.image" type="button" :aria-label="`查看：${item.title}`" :aria-pressed="lightboxIndex === index" @click="lightboxIndex = index; lightboxError = false"><img :src="filmThumbnail(item.image)" alt="" loading="lazy" /></button></div></figure>
-      <button class="lightbox-next" type="button" aria-label="下一张" @click="stepLightbox(1)">→</button>
+      <button class="lightbox-next" type="button" aria-label="下一张" @click="stepLightbox(1)">下一张</button>
     </div></Teleport>
   </main>
 </template>

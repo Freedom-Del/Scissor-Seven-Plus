@@ -310,7 +310,7 @@ onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disc
       </div>
       <div v-if="!reduced && !failed" class="weapon-launch">
         <button type="button" :disabled="!ready" @click="showActive ? cancelShow() : startShow()"
-          @keydown.esc.stop="showActive && cancelShow()">{{ showActive ? '取消演出' : showProgress === 100 ? '重播觉醒 ↗' : '启动觉醒 ↗' }}</button>
+          @keydown.esc.stop="showActive && cancelShow()">{{ showActive ? '取消演出' : showProgress === 100 ? '重播觉醒' : '启动觉醒' }}</button>
         <div class="weapon-cues" aria-hidden="true">
           <span v-for="(phase, index) in showPhases" :key="phase.title"
             :class="{ 'cue-current': showActive && index === showPhase, 'cue-complete': showProgress === 100 || showActive && index < showPhase }">{{ phase.title }}</span>
@@ -318,12 +318,11 @@ onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disc
       </div>
     </div>
     <div class="weapon-copy">
-      <span class="eyebrow">FRAGMENTS OF A BLADE</span>
       <h3>千片碎刃<br><em>聚散由心</em></h3>
       <p>拖动刀刃，观察碎片的空间结构。它是网站内生成的视觉概念，不是作品官方武器模型。</p>
       <div class="weapon-controls">
-        <button type="button" @click="setSpread(1)" :disabled="!ready || showActive || exploded">碎裂 ↗</button>
-        <button type="button" @click="setSpread(0)" :disabled="!ready || showActive || spreadAmount === 0">重组 ↙</button>
+        <button type="button" @click="setSpread(1)" :disabled="!ready || showActive || exploded">碎裂</button>
+        <button type="button" @click="setSpread(0)" :disabled="!ready || showActive || spreadAmount === 0">重组</button>
         <button class="weapon-reset" type="button" @click="reset" :disabled="!ready">重置视角 ◎</button>
         <button type="button" @click="rotate(-1)" :disabled="!ready || showActive">向左旋转</button>
         <button type="button" @click="rotate(1)" :disabled="!ready || showActive">向右旋转</button>
@@ -337,7 +336,6 @@ onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disc
         <small v-if="showActive" aria-hidden="true">{{ showProgress }}%</small>
         <span :style="{ width: showProgress + '%' }"></span>
       </div>
-      <small>支持鼠标和触屏拖动，也可用旋转按钮。减少动态效果时显示静态示意。</small>
     </div>
   </div>
 </template>
