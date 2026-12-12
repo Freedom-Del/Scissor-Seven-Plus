@@ -4,18 +4,14 @@ import { characters } from '../data/characters.js'
 import { characterProfiles } from '../data/characterProfiles.js'
 import { favorites, toggleFavorite } from '../data/favorites.js'
 import { assetUrl, characterSrcset } from '../utils/assetUrl.js'
-import ExhibitDialog from './ExhibitDialog.vue'
-import RelationshipMap from './RelationshipMap.vue'
 import CharacterPortraitDialog from './CharacterPortraitDialog.vue'
 
-const props = defineProps({ reduced: Boolean })
+const props = defineProps({ reduced: Boolean, quality: String })
 const query = ref('')
 const showFavorites = ref(false)
 const quoteIndex = ref(0)
 const selected = ref(characters[0].id)
 const preview = ref(null)
-const expandedPerson = ref(null)
-const graph = ref(null)
 const rail = ref(null)
 const imageSizes = '(max-width: 640px) 190px, 260px'
 try {
@@ -107,7 +103,7 @@ function resetFilters() {
           <span>角色搜索</span>
           <input v-model="query" type="search" placeholder="输入角色名，例如石门" />
         </label>
-        <RouterLink class="map-toggle" to="/#relationships">人物关系图谱</RouterLink>
+        <RouterLink class="map-toggle" :to="{ name: 'relationships', query: { person: activeCharacter?.id } }">人物关系图谱</RouterLink>
         <div class="character-filters" role="group" aria-label="筛选刺客档案">
           <button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部角色</button>
           <button type="button" :aria-pressed="showFavorites" @click="showFavorites = true">我的收藏</button>
@@ -146,17 +142,7 @@ function resetFilters() {
         <p>{{ showFavorites && !query.trim() ? '还没有收藏的角色。' : '没有找到符合条件的角色。' }}</p>
         <button type="button" @click="resetFilters">查看全部角色</button>
       </div>
-      <section id="relationships" class="relation-panel" aria-labelledby="relation-title" tabindex="-1">
-        <header>
-          <h3 id="relation-title">人物关系图谱</h3>
-          <button type="button" class="map-toggle" aria-haspopup="dialog" @click="expandedPerson = graph.selected">放大图谱</button>
-        </header>
-        <RelationshipMap ref="graph" :person="activeCharacter ?? characters[0]" />
-      </section>
     </div>
-    <ExhibitDialog v-if="expandedPerson" title="人物关系图谱" @close="expandedPerson = null">
-      <RelationshipMap expanded :person="expandedPerson" />
-    </ExhibitDialog>
     <CharacterPortraitDialog v-if="preview" :person="preview" @close="preview = null" />
   </section>
 </template>

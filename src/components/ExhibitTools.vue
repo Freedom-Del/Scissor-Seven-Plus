@@ -19,7 +19,7 @@ const collection = computed(() => [
   })),
   ...gallery.filter(scene => savedScenes.value.includes(scene.image)).map(scene => ({
     title: scene.title, image: filmThumbnail(scene.image),
-    to: { path: '/', query: { frame: String(gallery.indexOf(scene) + 1) }, hash: '#gallery' },
+    to: { path: '/gallery', query: { frame: String(gallery.indexOf(scene) + 1) } },
     remove: () => toggleScene(scene.image),
   })),
 ])
@@ -108,8 +108,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <button type="button" class="tools-toggle" popovertarget="exhibit-tools">收藏与声音</button>
-  <aside id="exhibit-tools" ref="panel" popover data-lenis-prevent aria-label="收藏与声音">
+  <button type="button" class="tools-toggle" popovertarget="exhibit-tools"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18M3 17h18"/><g fill="#241517"><circle cx="9" cy="6" r="3"/><circle cx="16" cy="17" r="3"/></g></svg>收藏与设置</button>
+  <aside id="exhibit-tools" ref="panel" popover data-lenis-prevent aria-label="收藏与设置">
     <header><h2>声音</h2><button type="button" popovertarget="exhibit-tools" popovertargetaction="hide">关闭</button></header>
     <div class="sound-settings">
       <button type="button" :aria-pressed="music" @click="toggleSound('music')">音乐{{ music ? '开' : '关' }}<i v-if="music" class="music-wave" aria-hidden="true"></i></button>
@@ -117,6 +117,8 @@ onUnmounted(() => {
       <label>音量<input v-model.number="volume" type="range" min="0" max="100" /></label>
     </div>
     <p v-if="error" role="status">{{ error }}</p>
+    <h2>画面</h2>
+    <slot />
     <h2>我的收藏</h2>
     <p v-if="!collection.length">收藏的人物和名场面会出现在这里。</p>
     <div v-for="item in collection" :key="item.image" class="saved-row">

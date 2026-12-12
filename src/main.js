@@ -1,7 +1,8 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import App from './App.vue'
-import Home from './views/Home.vue'
+import Exhibition from './views/Exhibition.vue'
+import { pages } from './data/pages.js'
 import { characters } from './data/characters.js'
 import { assetUrl } from './utils/assetUrl.js'
 import './styles.css'
@@ -12,8 +13,9 @@ import './styles/character-archive.css'
 import './styles/cinema-gallery.css'
 import './styles/showcase.css'
 import './styles/interaction.css'
+import './styles/navigation.css'
 
-if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/#')) {
+if (!location.hash || location.hash === '#/') {
   const preload = document.createElement('link')
   preload.rel = 'preload'
   preload.as = 'image'
@@ -24,7 +26,9 @@ if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/#'))
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', component: Home },
+    { path: '/', component: Exhibition, children: pages.map(({ path, name, component, title }) => ({
+      path: path.slice(1), name, component, meta: { title },
+    })) },
     { path: '/character/:id', component: () => import('./views/Character.vue'), beforeEnter: to => characters.some(person => person.id === to.params.id) || '/' },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
@@ -42,6 +46,17 @@ const router = createRouter({
       locate()
     })
   },
+})
+
+// Preserve shared links from the original single-page exhibition.
+router.beforeEach(to => {
+  if (to.path !== '/' || !to.hash) return
+  const id = to.hash.slice(1)
+  if (/^(chapter|act)-/.test(id)) return { name: 'story', hash: to.hash, query: to.query }
+  if (pages.some(page => page.name === id)) return { name: id, query: to.query }
+})
+router.afterEach((to, from, failure) => {
+  if (!failure && to.meta.title) document.title = to.name === 'home' ? '刺客伍六七 · 暗影之境' : to.meta.title + ' · 暗影之境'
 })
 
 createApp(App).use(router).mount('#app')

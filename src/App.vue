@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { characters } from './data/characters.js'
+import { pages } from './data/pages.js'
 import { version } from '../package.json'
 import PointerFeedback from './components/PointerFeedback.vue'
 import ExhibitTools from './components/ExhibitTools.vue'
@@ -18,7 +19,7 @@ function tapSeal(event) {
     taps = 0
   }
 }
-const menuOpen = ref(false)
+const menu = ref(null)
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const desktop = matchMedia('(min-width: 900px)')
 let savedMotion = null
@@ -29,16 +30,7 @@ try { const savedQuality = localStorage.getItem('scene-quality'); if (['auto', '
 const effectiveReduced = computed(() => reduced.value || quality.value === 'static')
 watch(quality, value => { try { localStorage.setItem('scene-quality', value) } catch { /* 当前会话仍可切换 */ } })
 const scrolled = ref(false)
-const activeSection = ref('')
-const navItems = [
-  { id: '', title: '首页' },
-  { id: 'characters', title: '刺客档案' },
-  { id: 'story', title: '剧情' },
-  { id: 'gallery', title: '名场面' },
-  { id: 'weapon', title: '魔刀展厅' },
-  { id: 'seasons', title: '海报展' },
-]
-const currentNav = computed(() => route.path.startsWith('/character/') ? 'characters' : activeSection.value)
+const currentNav = computed(() => route.path.startsWith('/character/') ? 'characters' : route.name)
 const scrollProgress = ref(0)
 let lenis
 let mounted = false
@@ -54,13 +46,6 @@ function updateScroll() {
   scrollFrame = 0
   scrolled.value = scrollY > 48
   scrollProgress.value = Math.max(0, Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)))
-  activeSection.value = ''
-  if (route.path !== '/') return
-  const credits = document.getElementById('credits')?.getBoundingClientRect()
-  if (credits && (credits.top <= 160 || credits.bottom <= innerHeight + 2)) { activeSection.value = 'credits'; return }
-  for (const id of ['seasons', 'weapon', 'gallery', 'story', 'characters']) {
-    if (document.getElementById(id)?.getBoundingClientRect().top <= 160) { activeSection.value = id; break }
-  }
 }
 async function startSmooth() {
   if (lenis || effectiveReduced.value || !desktop.matches) return
@@ -97,17 +82,23 @@ provide('scrollLock', { lock: lockScroll, unlock: unlockScroll })
 provide('backToTop', backToTop)
 function skipToMain() { document.querySelector('main')?.focus({ preventScroll: false }) }
 function onSystemMotion(event) { if (savedMotion === null) reduced.value = event.matches }
+function onResize() {
+  if (innerWidth > 1060 && menu.value?.matches(':popover-open')) menu.value.hidePopover()
+  onScroll()
+}
 function onDesktopChange() { if (desktop.matches) startSmooth(); else stopSmooth() }
-function onKeydown(event) { if (event.key === 'Escape') menuOpen.value = false }
-watch(() => route.fullPath, () => { menuOpen.value = false; onScroll() })
+watch(() => route.fullPath, () => {
+  menu.value?.hidePopover()
+  onScroll()
+})
 watch(effectiveReduced, value => {
   document.documentElement.classList.toggle('reduce-motion', value)
   document.documentElement.classList.toggle('allow-motion', !value)
   if (value) stopSmooth()
   else if (mounted) startSmooth()
 }, { immediate: true })
-onMounted(() => { mounted = true; addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll, { passive: true }); addEventListener('keydown', onKeydown); desktop.addEventListener('change', onDesktopChange); systemMotion.addEventListener('change', onSystemMotion); onScroll(); startSmooth() })
-onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); removeEventListener('keydown', onKeydown); desktop.removeEventListener('change', onDesktopChange); systemMotion.removeEventListener('change', onSystemMotion); cancelAnimationFrame(scrollFrame); unlockScroll(); stopSmooth() })
+onMounted(() => { mounted = true; addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize, { passive: true }); desktop.addEventListener('change', onDesktopChange); systemMotion.addEventListener('change', onSystemMotion); onScroll(); startSmooth() })
+onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); removeEventListener('resize', onResize); desktop.removeEventListener('change', onDesktopChange); systemMotion.removeEventListener('change', onSystemMotion); cancelAnimationFrame(scrollFrame); unlockScroll(); stopSmooth() })
 </script>
 
 <template>
@@ -117,27 +108,28 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
     <div class="shell header-inner">
       <RouterLink class="brand" to="/" @click="tapSeal" aria-label="暗影之境首页"><span class="brand-mark">七</span><span>暗影之境</span></RouterLink>
       <nav class="desktop-nav" aria-label="主导航">
-        <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }"
-          :class="{ 'section-active': currentNav === item.id }" :aria-current="currentNav === item.id ? 'location' : undefined">{{ item.title }}</RouterLink>
+        <RouterLink v-for="item in pages" :key="item.name" :to="item.path" :class="{ 'section-active': currentNav === item.name }"
+          :aria-current="currentNav === item.name ? 'page' : undefined">{{ item.title }}</RouterLink>
       </nav>
-      <button class="motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
-      <label class="quality-control">画质 <select v-model="quality" aria-label="画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
-      <ExhibitTools :section="currentNav" />
-      <button class="menu-button" type="button" aria-controls="mobile-menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">{{ menuOpen ? '关闭' : '菜单' }}</button>
+      <ExhibitTools :section="currentNav">
+        <div class="visual-settings">
+          <button class="motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动效' : '减少动态' }}</button>
+          <label class="quality-control">画质 <select v-model="quality" aria-label="画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
+        </div>
+      </ExhibitTools>
+      <button class="menu-button" type="button" popovertarget="mobile-menu" aria-controls="mobile-menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h14"/></svg>
+        菜单
+      </button>
     </div>
-    <nav v-if="menuOpen" id="mobile-menu" class="mobile-nav" aria-label="移动导航">
-      <button class="mobile-motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
-      <label class="mobile-quality-control">画质 <select v-model="quality" aria-label="移动画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
-      <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }"
-        :class="{ 'section-active': currentNav === item.id }" :aria-current="currentNav === item.id ? 'location' : undefined"
-        @click="menuOpen = false">{{ item.title }}</RouterLink>
-      <RouterLink to="/#relationships" @click="menuOpen = false">人物关系图谱</RouterLink>
-      <RouterLink v-for="person in characters" :key="person.id" :to="`/character/${person.id}`" @click="menuOpen = false">{{ person.name }}</RouterLink>
+    <nav ref="menu" id="mobile-menu" popover aria-label="移动导航" data-lenis-prevent>
+      <RouterLink v-for="item in pages" :key="item.name" :to="item.path" :aria-current="currentNav === item.name ? 'page' : undefined"
+        @click="menu.hidePopover()">{{ item.title }}</RouterLink>
     </nav>
   </header>
-  <span v-if="route.path === '/'" class="page-progress" aria-hidden="true" :style="{ transform: `scaleX(${scrollProgress})` }"></span>
+  <span class="page-progress" aria-hidden="true" :style="{ transform: `scaleX(${scrollProgress})` }"></span>
 
-  <RouterView v-slot="{ Component }"><BladeTransition :reduced="effectiveReduced"><component :is="Component" :key="route.path" :reduced="effectiveReduced" :quality="quality" /></BladeTransition></RouterView>
+  <RouterView v-slot="{ Component }"><BladeTransition :reduced="effectiveReduced"><component :is="Component" :key="route.meta.title ? 'exhibition' : route.path" :reduced="effectiveReduced" :quality="quality" /></BladeTransition></RouterView>
 
   <footer class="site-footer archive-footer">
     <div class="shell archive-footer-grid">
@@ -147,11 +139,10 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
       </div>
       <nav aria-label="页脚导航">
         <h2>快速导航</h2>
-        <RouterLink v-for="item in navItems" :key="item.id" :to="{ path: '/', hash: item.id ? '#' + item.id : '' }">{{ item.title }}</RouterLink>
+        <RouterLink v-for="item in pages" :key="item.name" :to="item.path">{{ item.title }}</RouterLink>
       </nav>
       <nav aria-label="页脚人物档案">
         <h2>人物档案</h2>
-        <RouterLink to="/#relationships">人物关系图谱</RouterLink>
         <RouterLink v-for="person in characters" :key="person.id" :to="`/character/${person.id}`">{{ person.name }}</RouterLink>
       </nav>
       <div class="archive-footer-meta">
