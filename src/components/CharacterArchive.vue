@@ -4,15 +4,18 @@ import { characters } from '../data/characters.js'
 import { characterProfiles } from '../data/characterProfiles.js'
 import { favorites, toggleFavorite } from '../data/favorites.js'
 import { assetUrl, characterSrcset } from '../utils/assetUrl.js'
+import ExhibitDialog from './ExhibitDialog.vue'
 import RelationshipMap from './RelationshipMap.vue'
 import CharacterPortraitDialog from './CharacterPortraitDialog.vue'
 
 const props = defineProps({ reduced: Boolean })
 const query = ref('')
 const showFavorites = ref(false)
+const quoteIndex = ref(0)
 const selected = ref(characters[0].id)
 const preview = ref(null)
-const mapOpen = ref(false)
+const expandedPerson = ref(null)
+const graph = ref(null)
 const rail = ref(null)
 const imageSizes = '(max-width: 640px) 190px, 260px'
 try {
@@ -31,6 +34,7 @@ const activeCharacter = computed(() => visibleCharacters.value.find(person => pe
 const activeProfile = computed(() => activeCharacter.value && characterProfiles[activeCharacter.value.id])
 
 function select(person) {
+  quoteIndex.value = person.id === selected.value ? (quoteIndex.value + 1) % person.quotes.length : 0
   selected.value = person.id
   try { sessionStorage.setItem('selected-character', person.id) } catch { /* 当前页面仍可切换角色 */ }
 }
@@ -64,6 +68,7 @@ function ensureSelectedVisible() {
 
 onMounted(ensureSelectedVisible)
 watch(activeCharacter, async () => {
+  quoteIndex.value = 0
   await nextTick()
   ensureSelectedVisible()
 })
@@ -102,7 +107,7 @@ function resetFilters() {
           <span>角色搜索</span>
           <input v-model="query" type="search" placeholder="输入角色名，例如石门" />
         </label>
-        <button type="button" class="map-toggle" aria-haspopup="dialog" @click="mapOpen = true">人物关系图谱</button>
+        <RouterLink class="map-toggle" to="/#relationships">人物关系图谱</RouterLink>
         <div class="character-filters" role="group" aria-label="筛选刺客档案">
           <button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部角色</button>
           <button type="button" :aria-pressed="showFavorites" @click="showFavorites = true">我的收藏</button>
@@ -117,6 +122,7 @@ function resetFilters() {
               @click="select(person)" @keydown="onSelectorKey($event, person)">
               <img :src="assetUrl(person.image)" :srcset="characterSrcset(person.image)"
                 :sizes="activeCharacter === person ? imageSizes : '120px'" alt="" loading="lazy" decoding="async" />
+              <span class="portrait-air" aria-hidden="true"><i v-for="n in 5" :key="n" :style="{ '--n': n }"></i></span>
               <strong>{{ characterProfiles[person.id].cardName ?? person.name }}</strong>
             </button>
           </div>
@@ -127,7 +133,7 @@ function resetFilters() {
             <h3>{{ activeCharacter.name }}</h3>
             <p class="profile-english" lang="en">{{ activeCharacter.en }}</p>
             <p class="profile-summary">{{ activeCharacter.archiveLead }}</p>
-            <figure class="cast-quote"><blockquote>{{ activeCharacter.quotes[0] }}</blockquote><figcaption>原站收录语录</figcaption></figure>
+            <figure class="cast-quote"><blockquote :key="quoteIndex">{{ activeCharacter.quotes[quoteIndex] ?? activeCharacter.quotes[0] }}</blockquote><figcaption>原站收录语录</figcaption></figure>
             <div class="character-actions">
               <RouterLink class="blade-button" :to="`/character/${activeCharacter.id}`">查看完整档案</RouterLink>
               <button class="favorite-button" type="button" :aria-pressed="favorites.includes(activeCharacter.id)" @click="toggleFavorite(activeCharacter.id)">{{ favorites.includes(activeCharacter.id) ? '已收藏' : '收藏角色' }}</button>
@@ -140,8 +146,17 @@ function resetFilters() {
         <p>{{ showFavorites && !query.trim() ? '还没有收藏的角色。' : '没有找到符合条件的角色。' }}</p>
         <button type="button" @click="resetFilters">查看全部角色</button>
       </div>
+      <section id="relationships" class="relation-panel" aria-labelledby="relation-title" tabindex="-1">
+        <header>
+          <h3 id="relation-title">人物关系图谱</h3>
+          <button type="button" class="map-toggle" aria-haspopup="dialog" @click="expandedPerson = graph.selected">放大图谱</button>
+        </header>
+        <RelationshipMap ref="graph" :person="activeCharacter ?? characters[0]" />
+      </section>
     </div>
-    <RelationshipMap v-if="mapOpen" :person="activeCharacter ?? characters[0]" @close="mapOpen = false" />
+    <ExhibitDialog v-if="expandedPerson" title="人物关系图谱" @close="expandedPerson = null">
+      <RelationshipMap expanded :person="expandedPerson" />
+    </ExhibitDialog>
     <CharacterPortraitDialog v-if="preview" :person="preview" @close="preview = null" />
   </section>
 </template>

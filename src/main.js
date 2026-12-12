@@ -11,6 +11,7 @@ import './styles/exhibition.css'
 import './styles/character-archive.css'
 import './styles/cinema-gallery.css'
 import './styles/showcase.css'
+import './styles/interaction.css'
 
 if (!location.hash || location.hash === '#/' || location.hash.startsWith('#/#')) {
   const preload = document.createElement('link')

@@ -483,7 +483,7 @@ onUnmounted(() => {
   <main id="main" ref="page" class="home-page" tabindex="-1" @keydown.esc="presenting ? closeTour() : tourDock?.focus({ preventScroll: true })" @pointerdown="pauseOnInteraction">
     <IntroBlade v-if="intro" @finish="skipIntro" />
     <OpeningFilm v-if="openingFilm" :scenes="heroScenes" :reduced="reduced" @close="closeOpening" @continue="startTourAfterOpening" />
-    <section class="hero scroll-cover" aria-labelledby="hero-title">
+    <section class="hero scroll-cover" @pointermove="onHeroMove" @pointerleave="onHeroLeave" aria-labelledby="hero-title">
       <div class="hero-inner shell">
         <div class="hero-copy">
           <h1 id="hero-title" aria-label="刺客伍六七"><span aria-hidden="true">刺客</span><strong class="hero-word" aria-hidden="true"><i v-for="glyph in ['伍', '六', '七']" :key="glyph">{{ glyph }}</i></strong></h1>
@@ -491,7 +491,7 @@ onUnmounted(() => {
           <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="goToStop(0)">进入展厅</button><button class="presentation-start" type="button" @click="startPresentation">全屏演示</button><RouterLink class="hero-story-link" to="/#characters">人物档案</RouterLink></div>
         </div>
         <div class="cover-exhibit" @keydown.left.prevent="stepHeroShot(-1)" @keydown.right.prevent="stepHeroShot(1)">
-          <div class="cover-picture" :style="{ '--shot-glow': heroScene.glow }" @pointermove="onHeroMove" @pointerleave="onHeroLeave"
+          <div class="cover-picture" :style="{ '--shot-glow': heroScene.glow }"
             @pointerdown="startCoverGesture" @pointerup="endCoverGesture" @lostpointercapture="coverPointer = null" @dragstart.prevent>
             <Transition name="cover-shot" :css="!reduced" @before-leave="element => element.setAttribute('aria-hidden', 'true')" @leave-cancelled="element => element.removeAttribute('aria-hidden')">
               <div :key="heroShot" class="cover-frame" :data-shot="heroShot"
@@ -557,7 +557,7 @@ onUnmounted(() => {
           </div>
           <nav class="chapter-rail" aria-label="剧情章节">
             <button v-for="(chapter, index) in chapters" :key="chapter.id" type="button" :aria-current="activeChapter === index ? 'step' : undefined" @click="activeChapter = index">
-              <span>{{ chapter.title }}</span>
+              <span>{{ chapter.title }}</span><img class="chapter-peek" :src="assetUrl(chapter.image)" loading="lazy" alt="" />
             </button>
           </nav>
         </div>

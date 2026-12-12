@@ -90,6 +90,7 @@ function cue(event) {
     tone(880, .4, .08, master, .08)
   } else if (event.target.closest('.ember-trigger, .tour-start')) tone(155, .65, .35, master, 0, 48)
   else if (event.target.closest('.character-selector, .chapter-rail, .gallery-item')) tone(480, .27, .08, master, 0, 90)
+  else if (event.target.closest('.poster-buttons [aria-pressed]')) tone(320, .3, .08, master, 0, 65)
   else tone(440, .16, .07, master)
 }
 watch(volume, value => master?.gain.setTargetAtTime(value / 100, audio.currentTime, .03))
@@ -111,7 +112,7 @@ onUnmounted(() => {
   <aside id="exhibit-tools" ref="panel" popover data-lenis-prevent aria-label="收藏与声音">
     <header><h2>声音</h2><button type="button" popovertarget="exhibit-tools" popovertargetaction="hide">关闭</button></header>
     <div class="sound-settings">
-      <button type="button" :aria-pressed="music" @click="toggleSound('music')">音乐{{ music ? '开' : '关' }}</button>
+      <button type="button" :aria-pressed="music" @click="toggleSound('music')">音乐{{ music ? '开' : '关' }}<i v-if="music" class="music-wave" aria-hidden="true"></i></button>
       <button type="button" :aria-pressed="effects" @click="toggleSound('effects')">音效{{ effects ? '开' : '关' }}</button>
       <label>音量<input v-model.number="volume" type="range" min="0" max="100" /></label>
     </div>
