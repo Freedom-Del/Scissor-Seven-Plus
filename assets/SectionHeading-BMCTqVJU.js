@@ -1,1 +1,0 @@
-import{o as n,c as s,a as e,t as i}from"./index-B3ziUZKR.js";const c={class:"section-heading"},o=["id"],l={__name:"SectionHeading",props:{title:String,description:String,id:String},setup(t){return(a,r)=>(n(),s("div",c,[e("h2",{id:t.id},i(t.title),9,o),e("p",null,i(t.description),1)]))}};export{l as _};
