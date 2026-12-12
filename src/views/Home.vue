@@ -2,6 +2,9 @@
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { characters } from '../data/characters.js'
+import { savedScenes, toggleScene } from '../data/favorites.js'
+import PosterGallery from '../components/PosterGallery.vue'
+import ExhibitDialog from '../components/ExhibitDialog.vue'
 import CharacterArchive from '../components/CharacterArchive.vue'
 import CinemaIcon from '../components/CinemaIcon.vue'
 import { chapters, storyActs, gallery, seasons } from '../data/archive.js'
@@ -58,11 +61,67 @@ const tourStops = [
 const tourIndex = ref(-1)
 const tourStop = computed(() => tourStops[tourIndex.value])
 const tourDock = ref(null)
+const automatic = ref(false)
+const presenting = ref(false)
+let tourTimer
+let phase = 0
+let tourFullscreen = false
+const cast = ref(null)
+const finale = ref(null)
+async function startPresentation() {
+  if (presenting.value) return
+  presenting.value = true
+  if (!document.fullscreenElement && document.fullscreenEnabled) {
+    try {
+      await document.documentElement.requestFullscreen()
+      tourFullscreen = true
+    } catch { /* 浏览器禁用全屏时继续窗口导览 */ }
+  }
+  if (!mounted || !presenting.value) return leaveFullscreen()
+  automatic.value = true
+  goToStop(0)
+}
+function leaveFullscreen() {
+  if (tourFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  tourFullscreen = false
+}
+function fullscreenChanged() {
+  if (tourFullscreen && !document.fullscreenElement) closeTour()
+}
+function scheduleTour() {
+  clearTimeout(tourTimer)
+  if (!automatic.value || !tourStop.value || document.hidden) return
+  function advance() {
+    if (!automatic.value || !tourStop.value) return
+    if (document.querySelector('dialog[open], [role="dialog"], :popover-open')) {
+      automatic.value = false
+      return
+    }
+    const section = tourStop.value.id
+    phase++
+    if (phase < 3 && !props.reduced) {
+      if (section === 'characters') cast.value?.advance()
+      if (section === 'story') activeChapter.value = storyActs[phase].start
+      if (section === 'seasons') selectedSeason.value = (selectedSeason.value + 1) % seasons.length
+      if (section === 'gallery') stepFrame(1)
+    }
+    if (phase < 3) tourTimer = setTimeout(advance, 3100)
+    else if (tourIndex.value === tourStops.length - 1) closeTour()
+    else goToStop(tourIndex.value + 1)
+  }
+  tourTimer = setTimeout(advance, 3100)
+}
+watch(automatic, scheduleTour)
+function pauseOnInteraction(event) {
+  if (automatic.value && !event.target.closest('.tour-dock, .presentation-start')) automatic.value = false
+}
 async function goToStop(index) {
   const stop = tourStops[index]
   if (!stop) return
+  clearTimeout(tourTimer)
   const wasActive = tourIndex.value >= 0
   tourIndex.value = index
+  phase = 0
   stopFilm()
   // Replace intermediate stops so a presentation does not fill the browser history.
   const destination = { path: '/', hash: `#${stop.id}` }
@@ -70,9 +129,24 @@ async function goToStop(index) {
   await navigate(destination)
   await nextTick()
   if (!mounted || tourIndex.value !== index) return
-  document.getElementById(stop.id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  const section = document.getElementById(stop.id)
+  if (presenting.value) {
+    // Wait for the router's anchor scroll before framing the artwork.
+    requestAnimationFrame(() => {
+      if (!presenting.value || tourIndex.value !== index) return
+      section?.querySelector('.character-selector, .story-visual, .cinema-stage, .weapon-stage, .poster-spread, .ember-finale')
+        ?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+  } else section?.scrollIntoView({ block: 'start', behavior: 'instant' })
   // Keep the same keyboard target available at both ends of the route.
   tourDock.value?.focus({ preventScroll: true })
+  if (automatic.value) {
+    if (stop.id === 'story') activeChapter.value = 0
+    if (stop.id === 'gallery') selectFrame(0)
+    if (stop.id === 'seasons') selectedSeason.value = 0
+    if (stop.id === 'credits') finale.value?.illuminate()
+    scheduleTour()
+  }
 }
 function focusTourSection(scroll = false) {
   const section = document.getElementById(tourStop.value?.id)
@@ -81,6 +155,10 @@ function focusTourSection(scroll = false) {
 }
 function closeTour() {
   focusTourSection()
+  clearTimeout(tourTimer)
+  automatic.value = false
+  presenting.value = false
+  leaveFullscreen()
   tourIndex.value = -1
 }
 async function startTourAfterOpening() {
@@ -94,13 +172,49 @@ async function closeOpening() {
   openingButton.value?.focus({ preventScroll: true })
 }
 const activeChapter = ref(0)
+const reading = ref(false)
+const storyPlaying = ref(false)
+const resumeChapter = ref(null)
+try {
+  const saved = localStorage.getItem('reading-chapter')
+  resumeChapter.value = chapters.find(chapter => chapter.id === saved)
+} catch { /* 当前页面仍可阅读 */ }
+const chapter = computed(() => chapters[activeChapter.value])
+let chapterTimer
+function stepChapter(direction) {
+  activeChapter.value = (activeChapter.value + direction + chapters.length) % chapters.length
+}
+function scheduleChapter() {
+  clearTimeout(chapterTimer)
+  if (!storyPlaying.value || document.hidden) return
+  chapterTimer = setTimeout(() => {
+    if (activeChapter.value === chapters.length - 1) storyPlaying.value = false
+    else stepChapter(1)
+  }, 9000)
+}
+function toggleStory() {
+  if (!storyPlaying.value && activeChapter.value === chapters.length - 1) activeChapter.value = 0
+  storyPlaying.value = !storyPlaying.value
+}
+watch(storyPlaying, scheduleChapter)
+watch(activeChapter, () => {
+  scheduleChapter()
+  if (automatic.value) return
+  resumeChapter.value = chapter.value
+  try { localStorage.setItem('reading-chapter', chapter.value.id) } catch { /* 仅保留当前会话 */ }
+})
+function readStory() {
+  automatic.value = false
+  reading.value = true
+}
+function closeReading() {
+  reading.value = false
+  storyPlaying.value = false
+}
 const activeAct = computed(() => storyActs.find(act => activeChapter.value >= act.start && activeChapter.value < act.end))
 const storyPages = ref(null)
 watch(activeChapter, () => storyPages.value?.scrollTo({ top: 0, behavior: 'instant' }), { flush: 'post' })
 const selectedSeason = ref(0)
-const activeSeason = computed(() => seasons[selectedSeason.value])
-function stepSeason(direction) { selectedSeason.value = (selectedSeason.value + direction + seasons.length) % seasons.length }
-function onSeasonKey(event) { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); stepSeason(event.key === 'ArrowRight' ? 1 : -1) } }
 const lightboxOpen = ref(false)
 const selectedFrame = ref(0)
 const activeFrame = computed(() => gallery[selectedFrame.value])
@@ -111,20 +225,6 @@ const sceneQuote = computed(() => {
 })
 const filmDesk = ref(null)
 const sceneStrip = ref(null)
-const sceneStorage = 'favorite-scenes'
-const savedScenes = ref([])
-try {
-  const stored = JSON.parse(localStorage.getItem(sceneStorage) ?? '[]')
-  if (Array.isArray(stored)) savedScenes.value = [...new Set(stored.filter(image => gallery.some(scene => scene.image === image)))]
-} catch { /* 收藏仍可在当前页面使用 */ }
-function toggleScene() {
-  const image = activeFrame.value.image
-  savedScenes.value = savedScenes.value.includes(image)
-    ? savedScenes.value.filter(saved => saved !== image)
-    : [...savedScenes.value, image]
-  try { localStorage.setItem(sceneStorage, JSON.stringify(savedScenes.value)) } catch { /* 仅保留当前会话 */ }
-}
-
 function twoDigits(number) { return String(number).padStart(2, '0') }
 const filmPlaying = ref(false)
 const filmDuration = 3500
@@ -167,11 +267,17 @@ function toggleFilm() {
   filmPlaying.value = true
   scheduleFrame()
 }
-watch(() => router.currentRoute.value.query.frame, frame => {
+function openSavedFrame({ query: { frame } }) {
   const index = gallery.findIndex((_, number) => String(number + 1) === frame)
   if (index >= 0) selectFrame(index)
-}, { immediate: true })
-function onFilmVisibility() { if (document.hidden) stopFilm() }
+}
+openSavedFrame(router.currentRoute.value)
+const stopFrameNavigation = router.afterEach(openSavedFrame)
+function onFilmVisibility() {
+  if (document.hidden) stopFilm()
+  scheduleTour()
+  scheduleChapter()
+}
 
 function showCurrentThumbnail() {
   const strip = sceneStrip.value
@@ -185,6 +291,7 @@ function showCurrentThumbnail() {
 }
 watch(selectedFrame, () => {
   lightboxError.value = false
+  if (lightboxOpen.value) resetZoom()
   showCurrentThumbnail()
 }, { flush: 'post' })
 
@@ -201,6 +308,39 @@ function onCinemaKey(event) {
 
 const lightboxOriginal = ref(false)
 const lightboxError = ref(false)
+const zoom = ref(1)
+const viewerIdle = ref(false)
+let idleTimer
+let panStart
+function wakeViewer() {
+  clearTimeout(idleTimer)
+  viewerIdle.value = false
+  if (!props.reduced && matchMedia('(hover: hover)').matches) {
+    idleTimer = setTimeout(() => { viewerIdle.value = true }, 2700)
+  }
+}
+function resetZoom() {
+  zoom.value = 1
+  lightboxOriginal.value = false
+  panStart = null
+}
+function zoomFrame(event) {
+  if (event.ctrlKey || event.metaKey) return
+  event.preventDefault()
+  stopFilm()
+  lightboxOriginal.value = false
+  zoom.value = Math.min(4, Math.max(1, zoom.value - event.deltaY * .002))
+  wakeViewer()
+}
+function beginPan(event) {
+  if (zoom.value === 1 || event.button !== 0) return
+  const box = event.currentTarget
+  panStart = { x: event.clientX + box.scrollLeft, y: event.clientY + box.scrollTop }
+  box.setPointerCapture(event.pointerId)
+}
+function panFrame(event) {
+  if (panStart) event.currentTarget.scrollTo(panStart.x - event.clientX, panStart.y - event.clientY)
+}
 const imageRetry = ref(0)
 const lightbox = ref(null)
 let previousFocus
@@ -264,7 +404,7 @@ async function setupMotion() {
 }
 watch(() => props.reduced, value => { if (value) { stopFilm(); if (intro.value) skipIntro() } setupMotion() })
 watch(() => router.currentRoute.value.hash, hash => {
-  if (tourIndex.value >= 0 && !hash) tourIndex.value = -1
+  if (tourStop.value && hash !== '#' + tourStop.value.id) closeTour()
   const chapter = chapters.findIndex(item => '#' + item.id === hash)
   const act = storyActs.find(item => '#act-' + item.id === hash)
   if (chapter >= 0) activeChapter.value = chapter
@@ -280,6 +420,7 @@ onMounted(() => {
   filmObserver.observe(filmDesk.value)
   showCurrentThumbnail()
   document.addEventListener('visibilitychange', onFilmVisibility)
+  document.addEventListener('fullscreenchange', fullscreenChanged)
 })
 
 async function openLightbox() {
@@ -287,7 +428,8 @@ async function openLightbox() {
   previousFocus = document.activeElement
   previousInert = document.querySelector('#app').inert
   lightboxOpen.value = true
-  lightboxOriginal.value = false
+  resetZoom()
+  wakeViewer()
   lightboxError.value = false
   scrollLock.lock()
   await nextTick()
@@ -297,6 +439,7 @@ async function openLightbox() {
 function closeLightbox() {
   stopFilm()
   lightboxOpen.value = false
+  clearTimeout(idleTimer)
   scrollLock.unlock()
   document.querySelector('#app').inert = previousInert
   previousFocus?.focus({ preventScroll: true })
@@ -313,24 +456,31 @@ function onLightboxKey(event) {
   } else onCinemaKey(event)
 }
 function onTouchEnd(event) {
-  if (lightboxOriginal.value) return
+  if (lightboxOriginal.value || zoom.value > 1 || !event.target.closest('.cinema-lightbox-image')) return
   const distance = event.changedTouches[0].screenX - touchStartX
   if (Math.abs(distance) > 40) stepFrame(distance < 0 ? 1 : -1)
 }
 onUnmounted(() => {
   stopFilm()
   filmObserver?.disconnect()
+  clearTimeout(tourTimer)
+  clearTimeout(chapterTimer)
+  presenting.value = false
+  document.removeEventListener('fullscreenchange', fullscreenChanged)
+  leaveFullscreen()
   document.removeEventListener('visibilitychange', onFilmVisibility)
   if (lightboxOpen.value) { scrollLock.unlock(); document.querySelector('#app').inert = previousInert }
+  stopFrameNavigation()
   mounted = false
   motionRequest++
   motionContext?.revert()
   clearTimeout(introTimer)
+  clearTimeout(idleTimer)
 })
 </script>
 
 <template>
-  <main id="main" ref="page" class="home-page" tabindex="-1" @keydown.esc="tourDock?.focus({ preventScroll: true })">
+  <main id="main" ref="page" class="home-page" tabindex="-1" @keydown.esc="presenting ? closeTour() : tourDock?.focus({ preventScroll: true })" @pointerdown="pauseOnInteraction">
     <IntroBlade v-if="intro" @finish="skipIntro" />
     <OpeningFilm v-if="openingFilm" :scenes="heroScenes" :reduced="reduced" @close="closeOpening" @continue="startTourAfterOpening" />
     <section class="hero scroll-cover" aria-labelledby="hero-title">
@@ -338,10 +488,10 @@ onUnmounted(() => {
         <div class="hero-copy">
           <h1 id="hero-title" aria-label="刺客伍六七"><span aria-hidden="true">刺客</span><strong class="hero-word" aria-hidden="true"><i v-for="glyph in ['伍', '六', '七']" :key="glyph">{{ glyph }}</i></strong></h1>
           <p class="hero-tagline">忘了自己是谁，仍要决定为谁出手。</p>
-          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="goToStop(0)">进入展厅</button><RouterLink class="hero-story-link" to="/#characters">人物档案</RouterLink></div>
+          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="goToStop(0)">进入展厅</button><button class="presentation-start" type="button" @click="startPresentation">全屏演示</button><RouterLink class="hero-story-link" to="/#characters">人物档案</RouterLink></div>
         </div>
         <div class="cover-exhibit" @keydown.left.prevent="stepHeroShot(-1)" @keydown.right.prevent="stepHeroShot(1)">
-          <div class="cover-picture" @pointermove="onHeroMove" @pointerleave="onHeroLeave"
+          <div class="cover-picture" :style="{ '--shot-glow': heroScene.glow }" @pointermove="onHeroMove" @pointerleave="onHeroLeave"
             @pointerdown="startCoverGesture" @pointerup="endCoverGesture" @lostpointercapture="coverPointer = null" @dragstart.prevent>
             <Transition name="cover-shot" :css="!reduced" @before-leave="element => element.setAttribute('aria-hidden', 'true')" @leave-cancelled="element => element.removeAttribute('aria-hidden')">
               <div :key="heroShot" class="cover-frame" :data-shot="heroShot"
@@ -349,6 +499,7 @@ onUnmounted(() => {
                 <img class="hero-image" :src="assetUrl(heroScene.image)" :alt="heroScene.alt" :fetchpriority="heroShot === 0 ? 'high' : 'auto'" draggable="false" />
               </div>
             </Transition>
+            <div class="cover-haze" aria-hidden="true"></div>
             <div class="hero-shade" aria-hidden="true"></div>
             <CoverAsh :shot="heroShot" :reduced="reduced" :quality="quality" />
             <div class="cover-note" aria-live="polite"><strong>{{ heroScene.title }}</strong><span>{{ heroScene.caption }}</span></div>
@@ -367,11 +518,15 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <CharacterArchive :reduced="reduced" />
+    <CharacterArchive ref="cast" :reduced="reduced" />
     <section id="story" class="story-section" aria-labelledby="story-title" tabindex="-1">
       <div class="shell">
         <SectionHeading title="三幕分镜" description="从发廊的日常走进暗影组织，再回到伍六七想守护的人。下文含剧透。" id="story-title" />
-        <div class="story-atlas" :class="`act-${activeAct.id}`"
+        <div class="reading-tools">
+          <button v-if="resumeChapter && resumeChapter.id !== chapter.id" type="button" @click="activeChapter = chapters.findIndex(item => item.id === resumeChapter.id)">续读《{{ resumeChapter.title }}》</button>
+          <button type="button" aria-haspopup="dialog" @click="readStory">沉浸阅读</button>
+        </div>
+        <div class="story-atlas" :style="{ '--chapter-index': activeChapter }" :class="`act-${activeAct.id}`"
           @keydown.left.prevent="activeChapter = Math.max(0, activeChapter - 1)" @keydown.right.prevent="activeChapter = Math.min(chapters.length - 1, activeChapter + 1)">
           <nav class="story-program" aria-label="选择一幕">
             <button v-for="act in storyActs" :id="`act-${act.id}`" :key="act.id" type="button" :aria-pressed="activeAct.id === act.id" @click="activeChapter = act.start">
@@ -380,7 +535,11 @@ onUnmounted(() => {
           </nav>
           <div class="story-stage">
             <Transition name="atlas-frame">
-              <figure :key="activeChapter" class="story-visual"><img :src="assetUrl(chapters[activeChapter].image)" alt="" loading="lazy" decoding="async" /></figure>
+              <figure :key="activeChapter" class="story-visual">
+                <button type="button" aria-haspopup="dialog" :aria-label="'查看完整分镜：' + chapter.title" @click="readStory">
+                  <img :src="assetUrl(chapter.image)" alt="" loading="lazy" decoding="async" />
+                </button>
+              </figure>
             </Transition>
             <div ref="storyPages" class="story-pages" data-lenis-prevent tabindex="0" role="region" aria-label="分镜文字">
               <header class="atlas-act"><p>{{ activeAct.description }}</p></header>
@@ -405,6 +564,21 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <ExhibitDialog v-if="reading" :title="chapter.title" @close="closeReading"
+      @keydown.left.prevent="stepChapter(-1)" @keydown.right.prevent="stepChapter(1)">
+      <div class="reading-stage">
+        <img :key="chapter.id" :src="assetUrl(chapter.image)" :alt="chapter.title" />
+        <article :key="'page-' + chapter.id" aria-live="polite">
+          <strong>{{ activeAct.title }}</strong>
+          <p>{{ chapter.paragraph }}</p>
+        </article>
+      </div>
+      <div class="poster-buttons">
+        <button type="button" @click="stepChapter(-1)">上一章</button>
+        <button type="button" :aria-pressed="storyPlaying" @click="toggleStory">{{ storyPlaying ? '暂停' : '自动播放' }}</button>
+        <button type="button" @click="stepChapter(1)">下一章</button>
+      </div>
+    </ExhibitDialog>
     <section id="gallery" class="gallery-section" aria-labelledby="gallery-title" tabindex="-1" @keydown="onCinemaKey">
       <div class="shell cinema-shell">
         <header class="cinema-heading">
@@ -423,7 +597,7 @@ onUnmounted(() => {
           <div class="cinema-stage">
             <div class="cinema-image" tabindex="0" role="group" aria-label="主画面，按左右方向键切换，空格控制连映">
               <Transition name="cinema-shot">
-                <div :key="selectedFrame" class="cinema-shot">
+                <div :key="selectedFrame" class="cinema-shot" @dblclick="openLightbox">
                   <img class="cinema-blur" :src="filmThumbnail(activeFrame.image)" alt="" aria-hidden="true" loading="lazy" decoding="async" />
                   <img class="cinema-original" :src="assetUrl(activeFrame.image)" :alt="activeFrame.title" loading="lazy" decoding="async" />
                 </div>
@@ -440,11 +614,12 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="cinema-info">
-              <button class="cinema-save" type="button" :aria-pressed="savedScenes.includes(activeFrame.image)" :aria-label="savedScenes.includes(activeFrame.image) ? '取消收藏名场面' : '收藏名场面'" :title="savedScenes.includes(activeFrame.image) ? '取消收藏' : '收藏名场面'" @click="toggleScene"><CinemaIcon name="bookmark" /></button>
+              <button class="cinema-save" type="button" :aria-pressed="savedScenes.includes(activeFrame.image)" :aria-label="savedScenes.includes(activeFrame.image) ? '取消收藏名场面' : '收藏名场面'" :title="savedScenes.includes(activeFrame.image) ? '取消收藏' : '收藏名场面'" @click="toggleScene(activeFrame.image)"><CinemaIcon name="bookmark" /></button>
               <div :aria-live="filmPlaying ? 'off' : 'polite'">
                 <div :key="selectedFrame" class="cinema-copy">
-                  <p class="cinema-meta">{{ activeScene.season ? '第 ' + activeScene.season + ' 季 · 集号待核' : '季集待核' }}<span>{{ activeScene.shot }}</span></p>
-                  <h3>{{ activeFrame.title }}</h3>
+                  <p class="cinema-meta">{{ activeScene.shot }}<span v-if="activeScene.season">第 {{ activeScene.season }} 季</span></p>
+                  <h3 v-if="activeFrame.title === '伍六七与斯特国王子之战'">伍六七与<wbr><span>斯特国王子之战</span></h3>
+                  <h3 v-else>{{ activeFrame.title }}</h3>
                   <p lang="en" class="cinema-frame-english">{{ activeScene.english }}</p>
                   <p class="cinema-context">{{ activeScene.context }}</p>
                   <ul class="cinema-cast" aria-label="出场人物">
@@ -488,7 +663,7 @@ onUnmounted(() => {
     <section id="weapon" class="weapon-section" aria-labelledby="weapon-title" tabindex="-1">
       <div class="shell">
         <SectionHeading title="魔刀千刃" description="同一把刀，完整与离散的轮廓截然不同。转到侧面再拉动碎裂滑杆，可以看清碎片之间的深度。本站概念模型。" id="weapon-title" />
-        <WeaponScene :reduced="reduced" :quality="quality" />
+        <WeaponScene :presenting="automatic && tourStop?.id === 'weapon'" :reduced="reduced" :quality="quality" />
         <div class="weapon-guide" aria-label="展厅操作建议">
           <p><strong>观察轮廓</strong> 拖动刀身或用旋转按钮，从侧面看刀刃厚度。</p>
           <p><strong>比较结构</strong> 把滑杆拉到一半，观察碎片与刀柄之间的距离。</p>
@@ -498,20 +673,13 @@ onUnmounted(() => {
     </section>
 
     <section id="seasons" class="seasons-section" aria-labelledby="seasons-title" tabindex="-1">
-      <div class="shell"><SectionHeading title="海报里的故事" description="五张海报沿用原站收录顺序。逐张比较它们怎样用色彩、人物和留白改变叙事气氛。" id="seasons-title" />
-        <div class="poster-exhibit" @keydown="onSeasonKey">
-          <div class="poster-main"><button type="button" aria-label="上一张海报" @click="stepSeason(-1)">上一张</button><img :key="activeSeason.image" :src="assetUrl(activeSeason.image)" :alt="`${activeSeason.title} 原站海报`" loading="lazy" decoding="async" /><button type="button" aria-label="下一张海报" @click="stepSeason(1)">下一张</button></div>
-          <div class="poster-copy">
-            <div aria-live="polite"><h3>{{ activeSeason.title }}</h3><p>{{ activeSeason.visualNote }}</p></div>
-            <div class="season-track" role="group" aria-label="选择海报"><button v-for="(item, index) in seasons" :key="item.image" type="button" class="season-tab" :class="{ 'season-tab-active': selectedSeason === index }" :aria-label="`第 ${index + 1} 张：${item.title}`" :aria-pressed="selectedSeason === index" @click="selectedSeason = index"><img :src="posterThumbnail(item.image)" alt="" loading="lazy" decoding="async" /></button></div>
-            <p class="poster-note">按原站收录顺序展示，年份和官方季数待核实。</p>
-          </div>
-        </div>
+      <div class="shell"><SectionHeading title="海报里的故事" description="拖动海报切换，翻到背面读故事。" id="seasons-title" />
+        <PosterGallery v-model="selectedSeason" />
       </div>
     </section>
 
     <section id="credits" class="credits-section" aria-labelledby="credits-title" tabindex="-1">
-      <EmberFinale :image="assetUrl(heroScenes[1].image)" :reduced="reduced" :quality="quality" />
+      <EmberFinale ref="finale" :image="assetUrl(heroScenes[1].image)" :reduced="reduced" :quality="quality" />
       <div class="shell credits-inner">
         <div class="credits-copy">
           <SectionHeading title="散场之后" description="选一张图，回到相关档案、分镜或海报。" id="credits-title" />
@@ -533,7 +701,8 @@ onUnmounted(() => {
         <p>{{ tourStop.cue }}</p>
       </div>
       <div class="tour-controls">
-        <button type="button" @click="focusTourSection(true)">浏览内容</button>
+        <button v-if="presenting" class="auto-toggle" type="button" :aria-pressed="automatic" @click="automatic = !automatic">{{ automatic ? '暂停' : '继续' }}</button>
+        <button v-else type="button" @click="focusTourSection(true)">浏览内容</button>
         <button type="button" aria-label="上一站" :disabled="tourIndex === 0" @click="goToStop(tourIndex - 1)">上一站</button>
         <button v-if="tourIndex < tourStops.length - 1" class="tour-next" type="button" @click="goToStop(tourIndex + 1)">下一站</button>
         <button v-else class="tour-next" type="button" @click="closeTour">完成导览</button>
@@ -543,12 +712,14 @@ onUnmounted(() => {
 
     <Teleport to="body">
       <div v-if="lightboxOpen" ref="lightbox" class="lightbox cinema-lightbox" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="cinema-lightbox-title"
-        @click.self="closeLightbox" @keydown="onLightboxKey" @touchstart="touchStartX = $event.changedTouches[0].screenX" @touchend="onTouchEnd">
+        :class="{ 'viewer-idle': viewerIdle }" @pointermove="wakeViewer" @pointerdown="wakeViewer" @keydown="wakeViewer(); onLightboxKey($event)" @click.self="closeLightbox" @touchstart="touchStartX = $event.changedTouches[0].screenX" @touchend="onTouchEnd">
         <header class="cinema-lightbox-bar">
           <p id="cinema-lightbox-title"><span>{{ twoDigits(selectedFrame + 1) }} / {{ twoDigits(gallery.length) }}</span>{{ activeFrame.title }}</p>
           <button class="lightbox-close" type="button" aria-label="关闭图片" @click="closeLightbox">退出全屏</button>
         </header>
-        <figure class="cinema-lightbox-image" :class="{ 'lightbox-original': lightboxOriginal }">
+        <figure class="cinema-lightbox-image" :class="{ 'lightbox-original': lightboxOriginal, zoomed: zoom > 1 }"
+          :style="{ '--zoom': zoom }" @wheel="zoomFrame" @pointerdown="beginPan" @pointermove="panFrame"
+          @lostpointercapture="panStart = null" @dblclick="resetZoom" @dragstart.prevent>
           <img v-if="!lightboxError" :key="selectedFrame + '-' + imageRetry" :src="assetUrl(activeFrame.image)" :alt="activeFrame.title" @error="lightboxError = true" />
           <div v-else class="lightbox-error">图片加载失败。<button type="button" @click="imageRetry++; lightboxError = false">重试</button></div>
         </figure>
@@ -556,7 +727,7 @@ onUnmounted(() => {
           <button class="lightbox-prev" type="button" aria-label="上一张" @click="stepFrame(-1)"><CinemaIcon name="previous" /></button>
           <button v-if="!reduced" class="film-play" type="button" :aria-pressed="filmPlaying" @click="toggleFilm"><CinemaIcon :name="filmPlaying ? 'pause' : 'play'" />{{ filmLabel }}</button>
           <button class="lightbox-next" type="button" aria-label="下一张" @click="stepFrame(1)"><CinemaIcon name="next" /></button>
-          <button class="lightbox-fit" type="button" :aria-pressed="lightboxOriginal" @click="lightboxOriginal = !lightboxOriginal">{{ lightboxOriginal ? '适应窗口' : '查看原图比例' }}</button>
+          <button class="lightbox-fit" type="button" :aria-pressed="lightboxOriginal || zoom > 1" @click="zoom > 1 ? resetZoom() : lightboxOriginal = !lightboxOriginal">{{ lightboxOriginal || zoom > 1 ? '适应窗口' : '查看原图比例' }}</button>
         </div>
         <div class="lightbox-thumbs" aria-label="选择图片">
           <button v-for="(item, index) in gallery" :key="item.image" type="button" :aria-label="'查看：' + item.title"

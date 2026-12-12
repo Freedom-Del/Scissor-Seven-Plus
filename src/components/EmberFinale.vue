@@ -230,6 +230,7 @@ onUnmounted(() => {
   visibilityObserver?.disconnect()
   document.removeEventListener('visibilitychange', onVisibility)
 })
+defineExpose({ illuminate() { if (!glowing.value) toggleGlow() } })
 </script>
 
 <template>

@@ -1,8 +1,18 @@
 <script setup>
 // shortcut: 程序几何仅是概念刀刃，有授权模型时再替换。
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-const props = defineProps({ reduced: Boolean, quality: String })
+const props = defineProps({ reduced: Boolean, quality: String, presenting: Boolean })
 const holder = ref(null)
+const stage = ref(null)
+const fullscreen = ref(false)
+function updateFullscreen() { fullscreen.value = document.fullscreenElement === stage.value }
+async function toggleFullscreen() {
+  try {
+    if (fullscreen.value) await document.exitFullscreen()
+    else await stage.value.requestFullscreen()
+  } catch { updateFullscreen() }
+}
+const canExpand = document.fullscreenEnabled
 const status = ref('idle')
 const ready = computed(() => status.value === 'ready' || status.value === 'paused')
 const failed = computed(() => status.value === 'error')
@@ -283,7 +293,9 @@ function cleanup() {
 watch(exploded, wake)
 watch(() => props.quality, value => { if (renderer) { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, value === 'light' ? 1 : value === 'high' ? 2 : innerWidth < 900 ? 1.25 : 1.5)); wake() } })
 watch(() => props.reduced, value => { if (value) cleanup(); else if (inView) init() })
+onUnmounted(() => document.removeEventListener('fullscreenchange', updateFullscreen))
 onMounted(() => {
+  document.addEventListener('fullscreenchange', updateFullscreen)
   alive = true
   preloadObserver = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !props.reduced) { preload().catch(() => {}); preloadObserver.disconnect() } }, { rootMargin: '300px' })
   preloadObserver.observe(holder.value)
@@ -292,10 +304,15 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
 })
 onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disconnect(); document.removeEventListener('visibilitychange', onVisibility); cleanup() })
+watch([() => props.presenting, ready], ([presenting, loaded], [wasPresenting]) => {
+  if (presenting && loaded) startShow()
+  else if (wasPresenting && showActive.value) cancelShow()
+})
 </script>
 <template>
   <div class="weapon-layout">
-    <div class="weapon-stage">
+    <div ref="stage" class="weapon-stage">
+      <button v-if="canExpand" type="button" class="stage-expand" @click="toggleFullscreen">{{ fullscreen ? '退出全屏' : '全屏观赏' }}</button>
       <div ref="holder" class="weapon-frame" :data-status="status" :data-show="showActive"
         @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp">
         <div v-if="!ready" class="weapon-fallback">
@@ -306,7 +323,7 @@ onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disc
             <button v-if="failed && !reduced" type="button" @click="retry">重试三维展示</button>
           </div>
         </div>
-        <span class="weapon-frame-label">CONCEPT / 01</span>
+
       </div>
       <div v-if="!reduced && !failed" class="weapon-launch">
         <button type="button" :disabled="!ready" @click="showActive ? cancelShow() : startShow()"
@@ -319,11 +336,11 @@ onUnmounted(() => { alive = false; observer?.disconnect(); preloadObserver?.disc
     </div>
     <div class="weapon-copy">
       <h3>千片碎刃<br><em>聚散由心</em></h3>
-      <p>拖动刀刃，观察碎片的空间结构。它是网站内生成的视觉概念，不是作品官方武器模型。</p>
+      <p>拖动旋转，或播放完整的觉醒演出。</p>
       <div class="weapon-controls">
         <button type="button" @click="setSpread(1)" :disabled="!ready || showActive || exploded">碎裂</button>
         <button type="button" @click="setSpread(0)" :disabled="!ready || showActive || spreadAmount === 0">重组</button>
-        <button class="weapon-reset" type="button" @click="reset" :disabled="!ready">重置视角 ◎</button>
+        <button class="weapon-reset" type="button" @click="reset" :disabled="!ready">重置视角</button>
         <button type="button" @click="rotate(-1)" :disabled="!ready || showActive">向左旋转</button>
         <button type="button" @click="rotate(1)" :disabled="!ready || showActive">向右旋转</button>
       </div>

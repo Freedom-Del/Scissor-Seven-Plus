@@ -4,6 +4,7 @@ import { characters } from '../data/characters.js'
 import { characterProfiles } from '../data/characterProfiles.js'
 import { favorites, toggleFavorite } from '../data/favorites.js'
 import { assetUrl, characterSrcset } from '../utils/assetUrl.js'
+import RelationshipMap from './RelationshipMap.vue'
 import CharacterPortraitDialog from './CharacterPortraitDialog.vue'
 
 const props = defineProps({ reduced: Boolean })
@@ -11,6 +12,7 @@ const query = ref('')
 const showFavorites = ref(false)
 const selected = ref(characters[0].id)
 const preview = ref(null)
+const mapOpen = ref(false)
 const rail = ref(null)
 const imageSizes = '(max-width: 640px) 190px, 260px'
 try {
@@ -65,6 +67,12 @@ watch(activeCharacter, async () => {
   await nextTick()
   ensureSelectedVisible()
 })
+function advance() {
+  const list = visibleCharacters.value
+  if (list.length) selected.value = list[(list.indexOf(activeCharacter.value) + 1) % list.length].id
+}
+defineExpose({ advance })
+
 function resetFilters() {
   query.value = ''
   showFavorites.value = false
@@ -73,7 +81,7 @@ function resetFilters() {
 
 <template>
   <section id="characters" class="characters-section" aria-labelledby="characters-title" tabindex="-1">
-    <div class="archive-mist" aria-hidden="true"></div>
+    <div class="archive-mist" aria-hidden="true" :style="{ color: activeCharacter?.accent }"></div>
     <div class="shell archive-shell">
       <header class="archive-heading">
         <div>
@@ -94,6 +102,7 @@ function resetFilters() {
           <span>角色搜索</span>
           <input v-model="query" type="search" placeholder="输入角色名，例如石门" />
         </label>
+        <button type="button" class="map-toggle" aria-haspopup="dialog" @click="mapOpen = true">人物关系图谱</button>
         <div class="character-filters" role="group" aria-label="筛选刺客档案">
           <button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部角色</button>
           <button type="button" :aria-pressed="showFavorites" @click="showFavorites = true">我的收藏</button>
@@ -132,6 +141,7 @@ function resetFilters() {
         <button type="button" @click="resetFilters">查看全部角色</button>
       </div>
     </div>
+    <RelationshipMap v-if="mapOpen" :person="activeCharacter ?? characters[0]" @close="mapOpen = false" />
     <CharacterPortraitDialog v-if="preview" :person="preview" @close="preview = null" />
   </section>
 </template>

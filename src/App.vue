@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { characters } from './data/characters.js'
 import { version } from '../package.json'
+import ExhibitTools from './components/ExhibitTools.vue'
 import BladeTransition from './components/BladeTransition.vue'
 
 const route = useRoute()
@@ -109,6 +110,7 @@ onUnmounted(() => { mounted = false; removeEventListener('scroll', onScroll); re
       </nav>
       <button class="motion-toggle" type="button" :aria-pressed="reduced" @click="toggleMotion">{{ reduced ? '开启动态' : '减少动态' }}</button>
       <label class="quality-control">画质 <select v-model="quality" aria-label="画质设置"><option value="auto">自动</option><option value="high">高画质</option><option value="light">轻量</option><option value="static">静态</option></select></label>
+      <ExhibitTools :section="currentNav" />
       <button class="menu-button" type="button" aria-controls="mobile-menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">{{ menuOpen ? '关闭' : '菜单' }}</button>
     </div>
     <nav v-if="menuOpen" id="mobile-menu" class="mobile-nav" aria-label="移动导航">
