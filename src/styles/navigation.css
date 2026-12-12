@@ -45,6 +45,11 @@
 .home-page[data-page] .credits-meta a { display: inline-flex; padding: 12px 18px; border: 1px solid var(--archive-gold); color: var(--archive-gold); }
 .allow-motion .home-page[data-page] > section:not(.hero) { animation: exhibit-arrival .36s ease-out; }
 @keyframes exhibit-arrival { from { opacity: .32; } }
+@media (min-width: 1061px) and (max-width: 1230px) {
+  .site-header .desktop-nav { gap: 2px; }
+  .site-header .desktop-nav a { padding-inline: 7px; letter-spacing: 0; }
+}
+#mobile-menu a:last-child:nth-child(odd) { grid-column: 1/-1; }
 @media (max-width: 1060px) {
   .site-header .desktop-nav { display: none; }
   .site-header .menu-button { display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; }

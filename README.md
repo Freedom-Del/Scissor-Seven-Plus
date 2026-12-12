@@ -35,9 +35,12 @@ npm run preview
 | 名场面 | `#/gallery?frame=2` |
 | 魔刀展厅 | `#/weapon` |
 | 海报展 | `#/seasons?poster=5` |
+| 江湖问答 | `#/quiz` |
 | 终章 | `#/credits` |
 
 旧版的展区、分镜和收藏链接会自动跳转。声音、画质、减少动态和收藏列表位于「收藏与设置」。手动导览与全屏演示仍按原有六站顺序运行。
+
+[互动展示方案](docs/interactive-exhibits.md)介绍答题挑战、答案检索及后续展区设计。
 
 ## 已实现内容
 

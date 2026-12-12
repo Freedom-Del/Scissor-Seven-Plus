@@ -3,6 +3,14 @@ import { existsSync } from 'node:fs'
 import { characters } from '../src/data/characters.js'
 import { chapters, gallery, seasons } from '../src/data/archive.js'
 
+import { questions } from '../src/data/questions.js'
+
+assert.equal(new Set(questions.map(q => q.prompt)).size, questions.length)
+for (const question of questions) {
+  assert.ok(new Set(question.options).size === 4 && question.options.length === 4)
+  assert.ok(question.options.includes(question.answer) && question.why.trim())
+  assert.ok(existsSync(new URL(`../public${question.image}`, import.meta.url)))
+}
 assert.equal(characters.length, 7)
 assert.equal(chapters.length, 7)
 assert.equal(gallery.length, 6)
