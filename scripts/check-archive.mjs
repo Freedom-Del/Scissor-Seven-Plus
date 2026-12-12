@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs'
 import { characters } from '../src/data/characters.js'
 import { chapters, gallery, seasons } from '../src/data/archive.js'
 
+import { nodes, neighborsOf, pathBetween } from '../src/data/network.js'
+import { shuffle } from '../src/data/shuffle.js'
 import { questions } from '../src/data/questions.js'
 
 assert.equal(new Set(questions.map(q => q.prompt)).size, questions.length)
@@ -11,6 +13,14 @@ for (const question of questions) {
   assert.ok(question.options.includes(question.answer) && question.why.trim())
   assert.ok(existsSync(new URL(`../public${question.image}`, import.meta.url)))
 }
+assert.equal(pathBetween('bao', 'mei').length, 3)
+for (const a of nodes) for (const b of nodes) {
+  const path = pathBetween(a.id, b.id)
+  assert.equal(path[0], a.id)
+  assert.equal(path.at(-1), b.id)
+  assert.ok(path.every((id,i) => !i || neighborsOf(id).some(n => n.node.id === path[i-1])))
+}
+assert.deepEqual(shuffle([1,2,3,4]).sort(), [1,2,3,4])
 assert.equal(characters.length, 7)
 assert.equal(chapters.length, 7)
 assert.equal(gallery.length, 6)

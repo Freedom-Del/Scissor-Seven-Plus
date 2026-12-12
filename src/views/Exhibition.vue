@@ -126,6 +126,9 @@ onUnmounted(() => {
 
 <template>
   <main id="main" class="home-page" :data-page="$route.name" tabindex="-1" @keydown.esc="presenting ? closeTour() : tourDock?.focus({ preventScroll: true })" @pointerdown="pauseOnInteraction">
+    <nav v-if="$route.meta.parent" class="activity-trail shell" aria-label="展馆路径">
+      <RouterLink to="/explore">互动展馆</RouterLink><span>{{ $route.meta.title }}</span>
+    </nav>
     <RouterView v-slot="{ Component }">
       <component :is="Component" ref="exhibit" :reduced="reduced" :quality="quality" />
     </RouterView>

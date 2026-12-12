@@ -30,7 +30,7 @@ try { const savedQuality = localStorage.getItem('scene-quality'); if (['auto', '
 const effectiveReduced = computed(() => reduced.value || quality.value === 'static')
 watch(quality, value => { try { localStorage.setItem('scene-quality', value) } catch { /* 当前会话仍可切换 */ } })
 const scrolled = ref(false)
-const currentNav = computed(() => route.path.startsWith('/character/') ? 'characters' : route.name)
+const currentNav = computed(() => route.path.startsWith('/character/') ? 'characters' : route.meta.parent ?? route.name)
 const scrollProgress = ref(0)
 let lenis
 let mounted = false

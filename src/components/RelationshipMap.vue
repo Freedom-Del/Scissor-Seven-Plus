@@ -1,35 +1,18 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { characters } from '../data/characters.js'
+import { nodes, links, byId, neighborsOf } from '../data/network.js'
 import { characterProfiles } from '../data/characterProfiles.js'
 import { characterThumbnail } from '../utils/assetUrl.js'
 
-const props = defineProps({ person: Object, expanded: Boolean })
-const nodes = [
-  ['qi', '伍六七', 365, 198], ['qingfeng', '青凤', 597, 207],
-  ['chiya', '赤牙', 160, 337], ['heiniao', '黑鸟', 138, 106],
-  ['baihu', '白狐', 75, 218], ['shimen', '石门', 404, 445],
-  ['manzhushahua', '曼珠沙华', 612, 407], ['mei', '梅花十三', 503, 66],
-  ['bao', '鸡大保', 287, 48], ['jiang', '江惠莲', 84, 456],
-  ['guild', '暗影组织', 370, 331],
-].map(([id, name, x, y]) => ({ id, name, x, y, profile: characters.find(person => person.id === id) }))
-const byId = Object.fromEntries(nodes.map(node => [node.id, node]))
-const links = [
-  ['qi','bao','搭档'], ['qi','mei','相遇'], ['qi','heiniao','交锋'], ['qi','chiya','交锋'],
-  ['qi','qingfeng','卷入计划'], ['qingfeng','mei','师徒'], ['chiya','jiang','同门'],
-  ['baihu','chiya','对峙'], ['qi','guild','曾效力'], ['qingfeng','guild','谋划'],
-  ['guild','manzhushahua','成员'], ['guild','shimen','成员'], ['guild','heiniao','成员'],
-  ['guild','chiya','成员'], ['guild','baihu','成员'],
-].map(([a,b,label]) => ({ a: byId[a], b: byId[b], label }))
+const props = defineProps({ person: Object, expanded: Boolean, trail: Array })
+const emit = defineEmits(['step'])
 const selected = ref(byId[props.person.id])
 defineExpose({ selected })
 watch(() => props.person, person => { selected.value = byId[person.id] })
 const hover = ref(null)
-const current = computed(() => hover.value ?? selected.value)
+const current = computed(() => props.trail ? selected.value : hover.value ?? selected.value)
 const related = computed(() => links.filter(link => link.a.id === current.value.id || link.b.id === current.value.id))
-const neighbors = computed(() => related.value.map(edge => ({
-  node: edge.a.id === current.value.id ? edge.b : edge.a, label: edge.label,
-})))
+const neighbors = computed(() => neighborsOf(current.value.id))
 const viewport = ref(null)
 const zoom = ref(1)
 let drag
@@ -71,16 +54,17 @@ async function choose(node) {
           </g>
         </svg>
         <button v-for="node in nodes" :key="node.id" :data-node="node.id" type="button" :aria-pressed="selected.id === node.id"
-          :class="{ lit: current.id === node.id, adjacent: neighbors.some(item => item.node.id === node.id) }"
+          :class="{ visited: trail?.includes(node.id), lit: current.id === node.id, adjacent: neighbors.some(item => item.node.id === node.id) }"
           @pointerenter="$event.pointerType === 'mouse' && (hover = node)" @pointerleave="hover = null"
           @focus="$event.target.matches(':focus-visible') && (hover = node)" @blur="hover = null"
-          :style="{ left: node.x / 7.2 + '%', top: node.y / 5.1 + '%' }" @click="choose(node)">
+          :style="{ left: node.x / 7.2 + '%', top: node.y / 5.1 + '%' }" @click="trail ? emit('step', node.id) : choose(node)">
           <img v-if="node.profile" :src="characterThumbnail(node.profile.image)" alt="" :style="{ objectPosition: characterProfiles[node.id].crop }" />
           {{ node.name }}
         </button>
       </div>
     </div>
-    <div class="map-detail" aria-live="polite">
+    <slot v-if="trail" />
+    <div v-else class="map-detail" aria-live="polite">
       <strong>{{ current.name }}</strong>
       <RouterLink v-if="current.profile" :to="'/character/' + current.id">查看完整档案</RouterLink>
       <p v-if="expanded">{{ neighbors.map(({ node, label }) => node.name + '（' + label + '）').join('、') }}</p>

@@ -1,3 +1,6 @@
+.activity-trail { display: flex; max-width: 1280px; align-items: center; gap: 16px; padding-top: 18px; color: var(--muted); }
+.activity-trail a { color: var(--archive-gold); border-right: 1px solid var(--line); padding-right: 16px; line-height: 2; }
+.home-page[data-page] .activity-trail + section:is(.studio,#quiz) { padding-top: 22px; }
 .site-header {
   position: sticky; top: 0; z-index: 50; background: linear-gradient(100deg,#201015ed,#100c10f5 31%,#110d10f5 76%,#211013ee);
   border: 0; backdrop-filter: blur(16px); box-shadow: 0 1px #b99a6844, 0 10px 30px #08030840;

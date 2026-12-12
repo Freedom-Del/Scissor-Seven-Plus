@@ -35,12 +35,15 @@ npm run preview
 | 名场面 | `#/gallery?frame=2` |
 | 魔刀展厅 | `#/weapon` |
 | 海报展 | `#/seasons?poster=5` |
-| 江湖问答 | `#/quiz` |
+| 互动展馆 | `#/explore` |
+| 双人档案、全站检索 | `#/compare`、`#/search` |
+| 关系寻踪、分镜排序、记忆翻牌、江湖问答 | `#/trail`、`#/sequence`、`#/pairs`、`#/quiz` |
+| 我的放映厅、台词画笺 | `#/reel`、`#/quotes` |
 | 终章 | `#/credits` |
 
 旧版的展区、分镜和收藏链接会自动跳转。声音、画质、减少动态和收藏列表位于「收藏与设置」。手动导览与全屏演示仍按原有六站顺序运行。
 
-[互动展示方案](docs/interactive-exhibits.md)介绍答题挑战、答案检索及后续展区设计。
+[互动展示方案](docs/interactive-exhibits.md)介绍八项活动、演示路线和本地数据保存方式。
 
 ## 已实现内容
 

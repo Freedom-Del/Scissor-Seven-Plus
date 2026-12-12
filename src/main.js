@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import App from './App.vue'
 import Exhibition from './views/Exhibition.vue'
-import { pages } from './data/pages.js'
+import { pages, activities } from './data/pages.js'
 import { characters } from './data/characters.js'
 import { assetUrl } from './utils/assetUrl.js'
 import './styles.css'
@@ -26,8 +26,8 @@ if (!location.hash || location.hash === '#/') {
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', component: Exhibition, children: pages.map(({ path, name, component, title }) => ({
-      path: path.slice(1), name, component, meta: { title },
+    { path: '/', component: Exhibition, children: [...pages, ...activities].map(({ path, name, component, title, parent }) => ({
+      path: path.slice(1), name, component, meta: { title, parent },
     })) },
     { path: '/character/:id', component: () => import('./views/Character.vue'), beforeEnter: to => characters.some(person => person.id === to.params.id) || '/' },
     { path: '/:pathMatch(.*)*', redirect: '/' },

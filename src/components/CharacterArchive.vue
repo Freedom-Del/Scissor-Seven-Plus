@@ -103,6 +103,7 @@ function resetFilters() {
           <span>角色搜索</span>
           <input v-model="query" type="search" placeholder="输入角色名，例如石门" />
         </label>
+        <RouterLink class="map-toggle" :to="{ name: 'compare', query: { person: activeCharacter?.id } }">双人对照</RouterLink>
         <RouterLink class="map-toggle" :to="{ name: 'relationships', query: { person: activeCharacter?.id } }">人物关系图谱</RouterLink>
         <div class="character-filters" role="group" aria-label="筛选刺客档案">
           <button type="button" :aria-pressed="!showFavorites" @click="showFavorites = false">全部角色</button>

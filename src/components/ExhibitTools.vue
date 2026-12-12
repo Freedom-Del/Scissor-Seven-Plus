@@ -119,7 +119,7 @@ onUnmounted(() => {
     <p v-if="error" role="status">{{ error }}</p>
     <h2>画面</h2>
     <slot />
-    <h2>我的收藏</h2>
+    <header><h2>我的收藏</h2><RouterLink to="/reel" @click="panel.hidePopover()">编排放映</RouterLink></header>
     <p v-if="!collection.length">收藏的人物和名场面会出现在这里。</p>
     <div v-for="item in collection" :key="item.image" class="saved-row">
       <button type="button" @click="visit(item)"><img :src="item.image" alt="" />{{ item.title }}</button>

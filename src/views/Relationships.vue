@@ -21,7 +21,8 @@ const graph = ref(null)
           <p class="archive-english" lang="en">Character Relations</p>
           <p class="archive-intro">点选人物，循着金线看江湖里的相遇与交锋。</p>
         </div>
-        <button type="button" class="map-toggle" aria-haspopup="dialog" @click="expandedPerson = graph.selected">放大图谱</button>
+        <div class="reading-tools"><RouterLink class="map-toggle" to="/trail">关系寻踪</RouterLink>
+        <button type="button" class="map-toggle" aria-haspopup="dialog" @click="expandedPerson = graph.selected">放大图谱</button></div>
       </header>
       <div class="relation-panel">
         <RelationshipMap ref="graph" :person="person" />

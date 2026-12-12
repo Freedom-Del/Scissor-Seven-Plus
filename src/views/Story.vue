@@ -70,6 +70,7 @@ defineExpose({ advance(phase) { activeChapter.value = storyActs[phase].start } }
       <div class="shell">
         <SectionHeading title="三幕分镜" description="从发廊的日常走进暗影组织，再回到伍六七想守护的人。下文含剧透。" id="story-title" />
         <div class="reading-tools">
+          <RouterLink class="map-toggle" to="/sequence">分镜排序</RouterLink>
           <button v-if="resumeChapter && resumeChapter.id !== chapter.id" type="button" @click="activeChapter = chapters.findIndex(item => item.id === resumeChapter.id)">续读《{{ resumeChapter.title }}》</button>
           <button type="button" aria-haspopup="dialog" @click="readStory">沉浸阅读</button>
         </div>

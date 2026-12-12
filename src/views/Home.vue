@@ -122,7 +122,7 @@ onUnmounted(() => {
         <div class="hero-copy">
           <h1 id="hero-title" aria-label="刺客伍六七"><span aria-hidden="true">刺客</span><strong class="hero-word" aria-hidden="true"><i v-for="glyph in ['伍', '六', '七']" :key="glyph">{{ glyph }}</i></strong></h1>
           <p class="hero-tagline">忘了自己是谁，仍要决定为谁出手。</p>
-          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="start">开始导览</button><button class="presentation-start" type="button" @click="startPresentation">全屏演示</button><RouterLink class="hero-story-link" to="/characters">人物档案</RouterLink></div>
+          <div class="hero-actions"><button class="blade-button tour-start" type="button" @click="start">开始导览</button><button class="presentation-start" type="button" @click="startPresentation">全屏演示</button><RouterLink class="hero-story-link" to="/explore">互动展馆</RouterLink></div>
         </div>
         <div class="cover-exhibit" @keydown.left.prevent="stepHeroShot(-1)" @keydown.right.prevent="stepHeroShot(1)">
           <div class="cover-picture" :style="{ '--shot-glow': heroScene.glow }"
